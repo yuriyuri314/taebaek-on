@@ -1,0 +1,16 @@
+{
+  "name": "taebaek-on",
+  "version": "1.0.0",
+  "private": true,
+  "description": "태백 on - 태백의 빈집·유휴공간과 청년 창업을 AI로 연결하는 모바일 웹앱",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "^15.5.29",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
