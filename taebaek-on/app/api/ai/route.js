@@ -103,8 +103,7 @@ async function callGemini({ system, contents, json }) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 50_000);
   try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-    const send = (fast) => fetch(url, {
+    const send = (m, fast) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({
@@ -120,10 +119,18 @@ async function callGemini({ system, contents, json }) {
       signal: ctrl.signal,
     });
     const started = Date.now();
-    let res = await send(true);
-    // 이 설정을 모르는 모델이면 설정 없이 한 번 더 시도
-    if (res.status === 400) res = await send(false);
-    console.log(`[ai] model=${model} status=${res.status} ms=${Date.now() - started}`);
+    // 모델이 바쁠 때(503·500) 잠깐 쉬었다가 다시, 그래도 안 되면 가벼운 모델로
+    const tries = [model, model, 'gemini-flash-lite-latest'];
+    let res;
+    for (let i = 0; i < tries.length; i++) {
+      res = await send(tries[i], true);
+      if (res.status === 400) res = await send(tries[i], false);
+      const note = res.ok ? '' : ' ' + (await res.clone().text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 200);
+      console.log(`[ai] model=${tries[i]} status=${res.status} ms=${Date.now() - started}${note}`);
+      if (res.status !== 503 && res.status !== 500) break;
+      if (i < tries.length - 1) await new Promise(r => setTimeout(r, 800));
+    }
+    if (res.status === 503 || res.status === 500) return { error: 'AI가 지금 붐비고 있어요. 잠시 후 다시 시도해 주세요.', status: 503 };
     if (res.status === 429) return { error: '무료 사용량 한도에 도달했어요. 잠시 후 다시 시도해 주세요.', status: 429 };
     if (res.status === 404) return { error: `AI 모델(${model})을 찾을 수 없어요. Vercel의 GEMINI_MODEL 값을 확인해 주세요.`, status: 502 };
     if (res.status === 400 || res.status === 403) return { error: 'AI 연결 설정(API 키·모델)을 확인해 주세요.', status: 502 };
