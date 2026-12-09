@@ -1,0 +1,29 @@
+.hero { position: relative; height: 246px; background: var(--g900); overflow: hidden; }
+.hero img { width: 100%; height: 100%; object-fit: cover; opacity: .9; }
+.heroShade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(32,41,44,.65), rgba(32,41,44,0) 50%, rgba(32,41,44,.15)); }
+.close { position: absolute; right: 16px; top: 16px; width: 40px; height: 40px; border-radius: 50%; background: #fff; display: grid; place-items: center; color: var(--g900); box-shadow: 0 10px 15px rgba(0,0,0,.1), 0 4px 6px rgba(0,0,0,.1); transition: transform .12s; }
+.close:active { transform: scale(.9); }
+.body { padding: 0 20px; }
+.head { padding: 24px 0; border-bottom: 1px solid var(--g900); }
+.kicker { font-size: 12px; line-height: 18px; font-weight: 600; letter-spacing: -0.24px; color: var(--p700); }
+.title { padding-top: 8px; font-size: 27px; line-height: 34.56px; font-weight: 700; letter-spacing: -1.215px; }
+.lead { padding: 24px 0; border-bottom: 1px solid var(--g200); font-size: 17px; line-height: 28px; font-weight: 600; letter-spacing: -0.51px; }
+.paras { padding: 24px 0; display: flex; flex-direction: column; gap: 20px; }
+.paras p { font-size: 14px; line-height: 25.9px; letter-spacing: -0.252px; color: var(--g700); }
+.summary { padding: 20px 0; border-top: 2px solid var(--g900); border-bottom: 2px solid var(--g900); }
+.summary h2 { font-size: 12px; line-height: 18px; font-weight: 700; letter-spacing: 0.96px; }
+.summary ul { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.summary li { display: flex; align-items: center; gap: 10px; font-size: 13px; line-height: 19.5px; font-weight: 600; color: var(--g700); }
+.summary li::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--p500); }
+.disclaimer { padding: 24px 0; font-size: 11px; line-height: 20px; color: var(--g500); }
+
+/* 동네 소식 상세 */
+.newsHero { position: relative; height: 300px; overflow: hidden; background: var(--g900); }
+.newsHero img { width: 100%; height: 100%; object-fit: cover; }
+.newsShade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(32,41,44,.85), rgba(32,41,44,.2) 60%, rgba(32,41,44,.35)); }
+.newsHeroText { position: absolute; left: 24px; right: 24px; bottom: 26px; color: #fff; }
+.newsHeroText h1 { font-size: 26px; line-height: 36px; font-weight: 700; letter-spacing: -0.9px; }
+.newsHeroText p { padding-top: 14px; font-size: 14px; font-weight: 600; }
+.newsParas { padding: 48px 0 32px; display: flex; flex-direction: column; gap: 28px; border-bottom: 1px solid var(--g200); }
+.newsParas p { font-size: 14px; line-height: 26px; color: var(--g700); letter-spacing: -0.25px; }
+.newsFoot { padding: 22px 0; font-size: 10px; color: var(--g500); }

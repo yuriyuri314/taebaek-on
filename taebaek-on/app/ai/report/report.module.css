@@ -1,0 +1,49 @@
+.col { display: flex; flex-direction: column; gap: 32px; padding-top: 32px; }
+.empty { text-align: center; padding: 80px 20px; color: var(--g500); font-size: 14px; line-height: 1.8; }
+.empty a { color: var(--p600); font-weight: 700; }
+
+/* 요약 카드 362x212 */
+.summary { position: relative; width: 362px; max-width: calc(100% - 28px); margin: 0 auto; padding: 20px; border-radius: 22px; border: 1px solid var(--p200); background: linear-gradient(149.6deg, #ccf0f6 0%, #fafaf5 100%); box-shadow: 0 8px 24px rgba(0,108,128,.08); overflow: hidden; }
+.eyebrow { font-size: 10px; line-height: 15px; font-weight: 700; color: var(--p700); }
+.title { padding: 8px 64px 0 0; font-size: 22px; line-height: 33px; font-weight: 700; letter-spacing: -0.88px; }
+.subtitle { padding-top: 6px; font-size: 11px; line-height: 16.5px; font-weight: 500; color: var(--g500); }
+.stats { margin-top: 20px; display: grid; grid-template-columns: repeat(3, 1fr); padding: 12px 8px; border-radius: 16px; background: rgba(250,250,245,.85); }
+.stats > div { padding: 0 8px; border-right: 1px solid var(--p200); }
+.stats > div:last-child { border-right: none; }
+.stats span { display: flex; align-items: center; gap: 4px; font-size: 9px; line-height: 13.5px; font-weight: 600; color: var(--g500); white-space: nowrap; }
+.stats span svg { color: var(--p600); flex: none; }
+.stats b { display: block; padding-top: 6px; font-size: 12px; line-height: 18px; font-weight: 700; }
+.mascot { position: absolute; left: 288px; top: 12px; width: 56px; height: 56px; object-fit: contain; animation: wiggle 2.6s ease-in-out infinite; }
+@keyframes wiggle { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-6deg); } }
+.note { margin: -24px 20px 0; font-size: 10px; color: var(--g500); text-align: center; }
+
+.secHead { padding: 8px 16px 0; }
+.eyebrow2 { font-size: 10px; line-height: 15px; font-weight: 700; color: var(--p600); }
+.h2 { padding-top: 4px; font-size: 18px; line-height: 27px; font-weight: 700; letter-spacing: -0.63px; }
+.h2i { display: flex; align-items: center; gap: 8px; font-size: 18px; line-height: 27px; font-weight: 700; letter-spacing: -0.63px; }
+.h2i svg { color: var(--p600); }
+
+/* 추천 공간 156x171 */
+.space { width: 156px; height: 171px; border-radius: 18px; overflow: hidden; background: #fff; border: 1px solid var(--g200); transition: transform .15s; }
+.space:active { transform: scale(.97); }
+.space img { width: 100%; height: 102px; object-fit: cover; }
+.space div { padding: 12px; }
+.space h3 { font-size: 12px; line-height: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.space p { padding-top: 6px; font-size: 10px; line-height: 15px; font-weight: 500; color: var(--g500); }
+
+/* 예상 비용 구성 */
+.cost { margin: 0 16px; padding: 20px; border-radius: 22px; background: #fff; border: 1px solid var(--g200); }
+.bars { padding-top: 20px; display: flex; flex-direction: column; gap: 16px; }
+.barHead { display: flex; justify-content: space-between; font-size: 11px; line-height: 16.5px; }
+.barHead span { font-weight: 600; color: var(--g700); }
+.track { margin-top: 8px; height: 8px; border-radius: 999px; background: var(--g100); overflow: hidden; }
+.fill { height: 8px; border-radius: 999px; background: var(--p500); animation: grow .8s cubic-bezier(.2,.8,.2,1); transform-origin: left; }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* 리스트 박스 */
+.listSec { padding: 0 16px; }
+.box { list-style: none; margin: 12px 0 0; padding: 0 16px; border-radius: 18px; background: #fff; border: 1px solid var(--g200); }
+.box li { padding: 14px 0; border-bottom: 1px solid var(--g100); font-size: 11px; line-height: 16.5px; font-weight: 500; color: var(--g700); }
+.box li:last-child { border-bottom: none; }
+.box a { display: block; }
+.box a:active { color: var(--p700); }

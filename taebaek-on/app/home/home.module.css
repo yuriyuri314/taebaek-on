@@ -1,0 +1,45 @@
+.wrap { display: flex; flex-direction: column; gap: 48px; padding-top: 18px; }
+
+/* Banner 362x178.6, #006c80, radius 26 */
+.banner { position: relative; display: block; width: 362px; max-width: calc(100% - 28px); height: 178.6px; margin: 0 auto; border-radius: 26px; overflow: hidden; background: var(--p800); box-shadow: 0 14px 36px rgba(0,108,128,.18); transition: transform .15s; }
+.banner:active { transform: scale(.985); }
+.glow1 { position: absolute; left: 242px; top: -64px; width: 176px; height: 176px; border-radius: 50%; background: rgba(0,177,209,.45); filter: blur(8px); }
+.glow2 { position: absolute; left: 138px; top: 82.6px; width: 176px; height: 176px; border-radius: 50%; background: rgba(51,194,218,.25); }
+.mascot { position: absolute; right: 4px; top: 33.6px; width: 126px; height: 145px; object-fit: contain; }
+.bannerText { position: absolute; left: 24px; top: 24px; right: 113px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 28.5px; padding: 6px 12px; border-radius: 999px; background: rgba(250,250,245,.14); backdrop-filter: blur(8px); color: #fafaf5; font-size: 11px; }
+.bannerTitle { padding-top: 16px; font-size: 22px; line-height: 29.04px; font-weight: 700; letter-spacing: -0.88px; color: #fafaf5; white-space: nowrap; }
+.bannerSub { padding-top: 8px; font-size: 13px; line-height: 20px; color: var(--p100); white-space: nowrap; }
+
+/* 카테고리 5x2 */
+.grid { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: 8px; row-gap: 20px; width: 368px; max-width: calc(100% - 22px); margin: 16px auto 0; }
+.cat { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.catImg { width: 58px; height: 58px; border-radius: 20px; overflow: hidden; background: var(--g100); box-shadow: 0 0 0 1px var(--g100), 0 4px 14px rgba(32,41,44,.07); transition: transform .15s, box-shadow .15s; }
+.catImg img { width: 100%; height: 100%; object-fit: cover; }
+.cat:active .catImg { transform: scale(.92); }
+@media (hover: hover) { .cat:hover .catImg { transform: translateY(-2px); box-shadow: 0 0 0 2px var(--p300), 0 6px 16px rgba(32,41,44,.1); } }
+.catLabel { font-size: 11px; line-height: 16.5px; font-weight: 600; letter-spacing: -0.22px; color: var(--g700); white-space: nowrap; }
+
+.carouselSec { margin-top: 48px; }
+
+/* 공고 카드 300x185.8 */
+.notice { width: 300px; height: 185.8px; padding: 16px; border-radius: 22px; background: #fff; border: 1px solid var(--g100); box-shadow: var(--shadow-card); display: flex; flex-direction: column; transition: transform .15s; }
+.notice:active { transform: scale(.98); }
+.noticeTop { display: flex; gap: 16px; height: 92px; }
+.noticeLeft { flex: 1; min-width: 0; }
+.tag { display: inline-block; height: 23px; margin-top: 2.5px; padding: 4px 10px; border-radius: 999px; color: #fff; font-size: 10px; line-height: 15px; font-weight: 700; }
+.noticeTitle { padding-top: 12px; font-weight: 700; line-height: 22.95px; letter-spacing: -0.51px; color: var(--g900); }
+.noticeImg { width: 92px; height: 92px; border-radius: 18px; object-fit: cover; flex: none; }
+.noticeMeta { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--g100); display: flex; gap: 16px; font-size: 12px; line-height: 16.5px; color: var(--g500); }
+.noticeMeta span { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.noticeMeta svg { color: var(--p500); flex: none; }
+
+/* 동네 소식 카드 272x178 */
+.news { position: relative; width: 272px; height: 178px; border-radius: 24px; overflow: hidden; background: var(--g900); transition: transform .15s; }
+.news:active { transform: scale(.98); }
+.news img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .7; }
+.newsShade { position: absolute; inset: 0; background: linear-gradient(to right, rgba(32,41,44,.9), rgba(32,41,44,.55) 50%, rgba(32,41,44,.1)); }
+.newsBody { position: absolute; inset: 0; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }
+.newsTag { align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: rgba(250,250,245,.16); backdrop-filter: blur(8px); color: #fff; font-size: 10px; line-height: 15px; font-weight: 700; }
+.newsTitle { font-size: 18px; line-height: 24.3px; font-weight: 700; letter-spacing: -0.63px; color: #fff; width: 232px; }
+.newsSub { padding-top: 6px; font-size: 11px; line-height: 16.5px; font-weight: 500; color: #fff; }

@@ -1,0 +1,45 @@
+.col { display: flex; flex-direction: column; gap: 32px; padding-top: 32px; align-items: center; }
+.summary { position: relative; width: 362px; max-width: calc(100% - 28px); padding: 20px; border-radius: 22px; border: 1px solid var(--p200); background: linear-gradient(146.2deg, #ccf0f6 0%, #fafaf5 100%); box-shadow: 0 8px 24px rgba(0,108,128,.08); overflow: hidden; }
+.eyebrow { font-size: 10px; line-height: 15px; font-weight: 700; color: var(--p700); }
+.title { padding: 8px 64px 0 0; font-size: 23px; line-height: 34.5px; font-weight: 700; letter-spacing: -0.92px; }
+.meta { padding-top: 6px; font-size: 10px; line-height: 15px; font-weight: 500; color: var(--g500); }
+.ai { margin-top: 16px; padding: 16px; border-radius: 16px; background: #fff; }
+.ai span { display: flex; align-items: center; gap: 6px; font-size: 11px; line-height: 16.5px; font-weight: 700; }
+.ai span svg { color: var(--p600); }
+.ai p { padding-top: 8px; font-size: 12px; line-height: 20px; font-weight: 500; color: var(--g700); }
+.mascot { position: absolute; left: 288px; top: 12px; width: 56px; height: 56px; object-fit: contain; }
+
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 358px; max-width: calc(100% - 32px); }
+.stat { min-height: 112px; padding: 16px; border-radius: 20px; background: #fff; border: 1px solid var(--p200); }
+.stat span { display: flex; align-items: center; gap: 8px; font-size: 10px; line-height: 15px; font-weight: 600; color: var(--g500); }
+.stat span svg { color: var(--p600); }
+.stat b { display: block; padding-top: 16px; font-size: 20px; line-height: 30px; font-weight: 700; letter-spacing: -0.8px; }
+.stat small { display: block; padding-top: 8px; font-size: 10px; line-height: 15px; font-weight: 500; color: var(--g500); }
+
+.sec { width: 380px; max-width: calc(100% - 10px); padding: 28px 0 0 16px; border-top: 1px solid var(--g200); }
+.h2 { font-size: 18px; line-height: 27px; font-weight: 700; letter-spacing: -0.63px; }
+
+.chart { margin-top: 24px; margin-bottom: 40px; width: 358px; max-width: calc(100% - 6px); height: 150px; display: flex; align-items: flex-end; gap: 8px; border-bottom: 1px solid var(--g200); }
+.colBar { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; position: relative; }
+.barFill { width: 100%; background: var(--p300); border-radius: 8px 8px 0 0; transform-origin: bottom; animation: rise .7s cubic-bezier(.2,.8,.2,1) both; transition: background .15s; }
+.colBar:hover .barFill { background: var(--p500); }
+@keyframes rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.colBar span { position: absolute; bottom: -24px; left: 50%; transform: translateX(-50%); font-size: 9px; line-height: 13.5px; font-weight: 500; color: var(--g500); }
+
+.visitor { display: flex; align-items: center; gap: 24px; padding: 20px 0 24px; }
+.donut { width: 132px; height: 132px; border-radius: 50%; position: relative; flex: none; animation: spinIn .8s ease-out; }
+@keyframes spinIn { from { transform: rotate(-90deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.donutHole { position: absolute; left: 27px; top: 27px; width: 78px; height: 78px; border-radius: 50%; background: #fff; display: grid; place-items: center; text-align: center; font-size: 10px; line-height: 16px; font-weight: 600; color: var(--g700); }
+.ages { flex: 1; padding-right: 16px; }
+.ages p { display: flex; justify-content: space-between; font-size: 11px; line-height: 16.5px; color: var(--g700); padding-top: 10px; }
+.ages p:first-child { padding-top: 0; }
+.ages b { font-weight: 700; }
+.ages .outsider { padding-top: 14px; font-size: 10px; line-height: 15px; font-weight: 600; color: var(--p700); }
+
+.biz { padding: 20px 16px 24px 0; display: flex; flex-direction: column; gap: 16px; }
+.bizRow { display: grid; grid-template-columns: 62px 1fr 36px; gap: 10px; align-items: center; }
+.bizRow span { font-size: 11px; line-height: 16.5px; font-weight: 600; color: var(--g700); }
+.bizRow em { font-style: normal; text-align: right; font-size: 10px; color: var(--g500); }
+.track { height: 10px; border-radius: 999px; background: var(--g100); overflow: hidden; }
+.fill { height: 10px; border-radius: 999px; background: var(--p600); transform-origin: left; animation: grow .8s cubic-bezier(.2,.8,.2,1); }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }

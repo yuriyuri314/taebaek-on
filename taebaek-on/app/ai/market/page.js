@@ -1,130 +1,120 @@
 'use client';
 
-import Link from 'next/link';
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { MARKET } from '@/lib/data';
-import { session } from '@/lib/client';
-import { TopBar } from '@/components/ui';
+import { Sparkles, User, Car, Building2, Wallet, Check, RotateCcw } from 'lucide-react';
+import { marketFor } from '@/lib/market';
+import { callAI, local } from '@/lib/client';
+import { Shell, useToast } from '@/components/shell';
+import { AiTabs, aiStyles as a } from '@/components/ai';
+import s from './market.module.css';
 
 const HOURS = ['06', '09', '12', '15', '18', '21', '24'];
-
-function summary(m) {
-  const peak = HOURS[m.hourly.indexOf(Math.max(...m.hourly))];
-  const weekendUp = m.weekend.reduce((a, b) => a + b, 0) > m.hourly.reduce((a, b) => a + b, 0);
-  const craft = m.biz['공방·체험'];
-  return `평일 ${peak}시 무렵 유동인구가 가장 많고, ${weekendUp ? '주말 유동인구가 평일보다 많은' : '평일 중심의'} 상권이에요. 공방·체험 업종은 ${craft}곳으로 카페(${m.biz['카페']}곳)보다 적어요.`;
-}
+const AGES = ['20대', '30대', '40대', '50대+'];
 
 function MarketInner() {
-  const sp = useSearchParams();
   const router = useRouter();
-  const dong = sp.get('dong') || '황지동';
-  const radius = sp.get('r') || '500m';
-  const m = MARKET[dong];
-  const [weekend, setWeekend] = useState(false);
+  const dong = useSearchParams().get('dong') || '황지동';
+  const m = marketFor(dong);
+  const [summary, setSummary] = useState(m.summary);
+  const [saved, setSaved] = useState(false);
+  const [toast, show] = useToast();
 
-  if (!m) return (
-    <main className="app"><TopBar title="상권 분석 리포트" />
-      <div className="page">
-        <h1 className="h1">태백시 {dong}</h1>
-        <p className="note" style={{ marginTop: 14 }}>이 동네는 아직 상권 데이터가 연결되지 않았어요. 데이터가 없을 때 AI가 숫자를 만들어 내지 않아요.</p>
-        <p className="sub">시연용 데이터가 있는 동네: {Object.keys(MARKET).join(', ')}</p>
-        <Link href="/ai?tab=market" className="btn btn-outline" style={{ marginTop: 16 }}>다른 동네 선택</Link>
-      </div>
-    </main>
-  );
+  useEffect(() => {
+    let alive = true;
+    setSummary(m.summary);
+    callAI({ task: 'market', dong: m.dong, fallback: m.summary, stats: { 유동인구: m.people, 교통량: m.traffic, 거래량: m.deals, 평균임대료: m.rent, 외지방문객비율: m.outsider, 업종: m.biz } })
+      .then(r => { if (alive && r.summary) setSummary(r.summary); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [m.dong]);
 
-  const hours = weekend ? m.weekend : m.hourly;
-  const maxH = Math.max(...m.weekend, ...m.hourly);
-  const maxBiz = Math.max(...Object.values(m.biz));
+  const maxBiz = Math.max(...m.biz.map(b => b.n));
+  const second = m.ages[0];
+  const donut = `conic-gradient(from 0deg, var(--p400) 0 ${m.female}%, var(--p200) ${m.female}% ${m.female + second}%, var(--g200) ${m.female + second}% 100%)`;
 
   return (
-    <main className="app with-cta">
-      <TopBar title="상권 분석 리포트" />
-      <div className="page">
-        <h1 className="h1" style={{ fontSize: 26 }}>태백시 {dong}</h1>
-        <p className="small" style={{ marginTop: 6 }}>반경 {radius} · 기준 [YYYY.MM] · 출처 [공공데이터 연결 예정]</p>
-        <p className="demo-banner" style={{ marginTop: 10 }}>아래 수치는 화면 시연용 예시 값이에요. 실제 공공데이터를 연결하면 출처·기준일과 함께 바뀌어요.</p>
+    <Shell active="/ai">
+      <AiTabs tab="market" />
+      <div className={s.col}>
+        <article className={`${s.summary} fade-in`}>
+          <p className={s.eyebrow}>AI 상권 분석 리포트</p>
+          <h1 className={s.title}>태백시 {m.dong}</h1>
+          <p className={s.meta}>반경 500m · 기준 2026.04 · 출처 공공데이터 (시연용 값)</p>
+          <div className={s.ai}>
+            <span><Sparkles size={14} />AI 한 줄 요약</span>
+            <p>{summary}</p>
+          </div>
+          <img className={s.mascot} src="/img/mascot-point.png" alt="" />
+        </article>
 
-        <div className="card gray" style={{ marginTop: 14 }}>
-          <b>요약 한 줄</b> <span className="small">(아래 수치로 계산)</span>
-          <p style={{ margin: '6px 0 0', lineHeight: 1.6 }}>{summary(m)}</p>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 12 }}>
+        <section className={s.grid}>
           {[
-            ['일 평균 유동인구', `${m.people.toLocaleString()}명`, `전월 대비 ${m.peopleDiff >= 0 ? '▲' : '▼'}${Math.abs(m.peopleDiff)}%`],
-            ['일 평균 교통량', `${m.traffic.toLocaleString()}대`, `주요 도로 ${m.road}`],
-            ['최근 1년 거래량', `${m.deals}건`, `상가 ${m.dealsStore} · 주택 ${m.dealsHouse}`],
-            ['평균 임대료', `${m.rentPer33}만/3.3㎡`, `태백 평균 대비 ${m.rentDiff >= 0 ? '▲' : '▼'}${Math.abs(m.rentDiff)}%`],
-          ].map(([t, v, s]) => (
-            <div key={t} className="card">
-              <div className="small">{t}</div>
-              <div style={{ fontSize: 22, fontWeight: 800, margin: '6px 0' }}>{v}</div>
-              <div className="small">{s}</div>
+            { Icon: User, t: '일 평균 유동인구', v: `${m.people.toLocaleString()}명`, d: `전월 대비 ${m.peopleDiff >= 0 ? '▲' : '▼'} ${Math.abs(m.peopleDiff)}%` },
+            { Icon: Car, t: '일 평균 교통량', v: `${m.traffic.toLocaleString()}대`, d: `주요 도로 ${m.road}` },
+            { Icon: Building2, t: '최근 1년 거래량', v: `${m.deals}건`, d: `상가 ${m.dealsStore} · 주택 ${m.dealsHouse}` },
+            { Icon: Wallet, t: '평균 임대료', v: `${m.rent}만/3.3㎡`, d: `태백 평균 대비 ${m.rentDiff >= 0 ? '▲' : '▼'} ${Math.abs(m.rentDiff)}%` },
+          ].map(({ Icon, t, v, d }) => (
+            <div key={t} className={s.stat}>
+              <span><Icon size={16} />{t}</span>
+              <b>{v}</b>
+              <small>{d}</small>
             </div>
           ))}
+        </section>
+
+        <section className={s.sec}>
+          <h2 className={s.h2}>시간대별 유동인구</h2>
+          <div className={s.chart}>
+            {m.hourly.map((v, i) => (
+              <div key={i} className={s.colBar}>
+                <div className={s.barFill} style={{ height: `${v}%`, animationDelay: `${i * 60}ms` }} title={`${HOURS[i]}시`} />
+                <span>{HOURS[i]}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className={s.sec}>
+          <h2 className={s.h2}>방문자 특성</h2>
+          <div className={s.visitor}>
+            <div className={s.donut} style={{ background: donut }}>
+              <div className={s.donutHole}>여성<br />{m.female}%</div>
+            </div>
+            <div className={s.ages}>
+              {AGES.map((g, i) => <p key={g}><span>{g}</span><b>{m.ages[i]}%</b></p>)}
+              <p className={s.outsider}>외지 방문객 비율 {m.outsider}%</p>
+            </div>
+          </div>
+        </section>
+
+        <section className={s.sec}>
+          <h2 className={s.h2}>업종 분포 · 경쟁도</h2>
+          <div className={s.biz}>
+            {m.biz.map(b => (
+              <div key={b.name} className={s.bizRow}>
+                <span>{b.name}</span>
+                <div className={s.track}><div className={s.fill} style={{ width: `${(b.n / maxBiz) * 86}%` }} /></div>
+                <em>{b.n}개</em>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <div className={a.btnRow}>
+          <button className={`${a.btnS} ${a.btnSLine} ${saved ? a.saved : ''}`} onClick={() => { local.set('marketReports', [{ dong: m.dong, at: Date.now() }, ...local.get('marketReports', [])].slice(0, 20)); setSaved(true); show('리포트를 저장했어요'); }}>
+            <Check size={17} />{saved ? '저장됨' : '저장하기'}
+          </button>
+          <button className={`${a.btnS} ${a.btnSDark}`} onClick={() => router.push('/ai?tab=market')}><RotateCcw size={17} />다른 상권 분석하기</button>
         </div>
       </div>
-      <div className="divider" />
-
-      <section className="page">
-        <h2 className="h2">시간대별 유동인구</h2>
-        <div className="chips" style={{ margin: '12px 0 16px' }}>
-          <button className={`chip sm ${!weekend ? 'on' : ''}`} onClick={() => setWeekend(false)}>평일</button>
-          <button className={`chip sm ${weekend ? 'on' : ''}`} onClick={() => setWeekend(true)}>주말</button>
-        </div>
-        <div className="bars-v">
-          {hours.map((h, i) => (
-            <div key={i} className="col"><div style={{ height: `${(h / maxH) * 100}%` }} /><span>{HOURS[i]}</span></div>
-          ))}
-        </div>
-        <Link href={`/ai?mode=condition`} className="card row" style={{ marginTop: 16 }}>
-          <span className="grow">💡 이 시간대에 무엇을 열면 좋을지 AI와 창업 설계하기</span><span>›</span>
-        </Link>
-      </section>
-      <div className="divider" />
-
-      <section className="page">
-        <h2 className="h2" style={{ marginBottom: 14 }}>방문자 특성</h2>
-        {Object.entries(m.ages).map(([k, v]) => (
-          <div key={k} className="row" style={{ marginBottom: 8 }}>
-            <span style={{ width: 56, fontSize: 14 }}>{k}</span>
-            <div className="grow"><div className="bar" style={{ width: `${v * 1.6}%`, background: '#888' }} /></div>
-            <span className="small" style={{ width: 40, textAlign: 'right' }}>{v}%</span>
-          </div>
-        ))}
-        <p className="small">외지 방문객 비율 {m.outsider}%</p>
-      </section>
-      <div className="divider" />
-
-      <section className="page">
-        <h2 className="h2" style={{ marginBottom: 14 }}>업종 분포 · 경쟁도</h2>
-        {Object.entries(m.biz).map(([k, v]) => (
-          <div key={k} className="row" style={{ marginBottom: 10 }}>
-            <span style={{ width: 70, fontSize: 14 }}>{k}</span>
-            <div className="grow"><div className="bar" style={{ width: `${Math.max(6, (v / maxBiz) * 100)}%` }} /></div>
-            <span className="small" style={{ width: 40, textAlign: 'right' }}>{v}개</span>
-          </div>
-        ))}
-      </section>
-      <div className="divider" />
-
-      <section className="page">
-        <h2 className="h2">임대료 추이 (등록 매물 데이터 기반)</h2>
-        <div className="ph" style={{ height: 160, marginTop: 14 }}>등록 매물이 쌓이면 최근 12개월 평균 임대료 그래프가 표시돼요</div>
-      </section>
-
-      <div className="fixed-cta">
-        <button className="btn btn-outline" style={{ flex: 1 }} onClick={() => router.push(`/list?dong=${encodeURIComponent(dong)}`)}>이 동네 매물 보기</button>
-        <button className="btn btn-primary" style={{ flex: 1 }} onClick={() => { session.set('chatSeed', `${dong} 상권에서 1인 창업을 한다면 어떤 점을 먼저 확인해야 할까?`); router.push('/chat'); }}>AI에게 더 물어보기</button>
-      </div>
-    </main>
+      <div style={{ height: 24 }} />
+      {toast}
+    </Shell>
   );
 }
 
-// 11 상권 분석 리포트
+// Figma: AI_상권분석_리포트 (363:1195)
 export default function MarketReport() {
   return <Suspense><MarketInner /></Suspense>;
 }

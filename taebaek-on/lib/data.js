@@ -1,15 +1,6 @@
-// ⚠️ 모든 매물·공고·상권 수치는 시연용 예시 데이터입니다. 실제 매물·시세·공고가 아닙니다.
+// ⚠️ 매물·상권 수치는 모두 시연용 예시 데이터입니다. 실제 매물·시세가 아닙니다.
 
-export const DONGS = ['황지동', '장성동', '황연동', '철암동', '상장동', '문곡소도동'];
-
-export const SPACE_TYPES = ['상가', '빈집', '창고', '사무실', '기타'];
-
-export const INDUSTRIES = [
-  { name: '요식', icon: '🍲' }, { name: '뷰티', icon: '💇' }, { name: '패션', icon: '👕' },
-  { name: '일반사무', icon: '💼' }, { name: '의료', icon: '🩺' }, { name: '건강', icon: '🧘' },
-  { name: '제조업', icon: '🛠️' }, { name: '숙박', icon: '🛏️' }, { name: '유통', icon: '📦' },
-  { name: '건설', icon: '🏗️' }, { name: '교육', icon: '📚' },
-];
+export const DONGS = ['황지동', '상장동', '장성동', '황연동', '철암동', '문곡소도동'];
 
 // AI가 언급해도 되는 태백 지역 자원 (승인된 목록)
 export const LOCAL_RESOURCES = {
@@ -19,78 +10,45 @@ export const LOCAL_RESOURCES = {
   축제: ['태백산 눈축제'],
 };
 
+// 필터 옵션 (Figma 지도 패널)
+export const DEAL_TYPES = ['매매', '월세', '임대보증금'];
+export const AREA_OPTIONS = ['40평 이하', '40~80평', '80평 이상'];
+export const FLOOR_OPTIONS = ['지하', '1층', '2층', '3층 이상'];
+export const USE_OPTIONS = ['근린생활시설', '업무시설', '주거시설', '판매시설', '숙박시설'];
+export const PRICE_MAX = 10000; // 만원, 이 값이면 '제한 없음'
+
+// pin: 지도 이미지(390x730) 위 핀 위치(왼쪽 위 기준)
 export const LISTINGS = [
-  {
-    id: '100101', type: '상가', floor: 1, totalFloors: 3, area: 46, deal: '월세', deposit: 500, rent: 40, manage: 5,
-    dong: '황지동', tags: ['대로변', '즉시 입주 가능'], structure: '단일 홀 · 화장실 1', available: '즉시 입주', premium: '없음',
-    options: ['에어컨', '화장실', '간판'], walk: { 편의점: 2, '태백역 · 버스터미널': 9, '경찰서 · 파출소': 6, '관광지 (황지연못)': 4 },
-    x: 30, y: 38, daysAgo: 1, tone: '#d9d4cc',
-  },
-  {
-    id: '100102', type: '빈집', floor: 2, totalFloors: 2, area: 82, deal: '매매', price: 9500,
-    dong: '장성동', tags: ['마당 있음', '리모델링 필요'], structure: '방 3 · 주방 · 마당', available: '협의', premium: '없음',
-    options: ['주방', '주차'], walk: { 편의점: 6, '태백역 · 버스터미널': 25, '경찰서 · 파출소': 8, '관광지 (태백석탄박물관)': 12 },
-    x: 66, y: 70, daysAgo: 3, tone: '#cfd6cf',
-  },
-  {
-    id: '100103', type: '상가', floor: 2, totalFloors: 4, area: 60, deal: '전세', deposit: 6000,
-    dong: '황연동', tags: ['역 근처', '주차 가능'], structure: '오픈형 · 화장실 1', available: '1개월 내', premium: '없음',
-    options: ['에어컨', '화장실', '주차'], walk: { 편의점: 3, '태백역 · 버스터미널': 5, '경찰서 · 파출소': 7, '관광지 (황지연못)': 10 },
-    x: 52, y: 30, daysAgo: 2, tone: '#d6d2dc',
-  },
-  {
-    id: '100104', type: '창고', floor: 1, totalFloors: 1, area: 99, deal: '월세', deposit: 300, rent: 25, manage: 0,
-    dong: '철암동', tags: ['층고 높음', '작업 공간'], structure: '단일 공간 · 셔터', available: '즉시 입주', premium: '없음',
-    options: ['주차'], walk: { 편의점: 8, '태백역 · 버스터미널': 30, '경찰서 · 파출소': 10, '관광지 (철암탄광역사촌)': 5 },
-    x: 78, y: 48, daysAgo: 5, tone: '#d4d0c4',
-  },
-  {
-    id: '100105', type: '상가', floor: 1, totalFloors: 2, area: 33, deal: '월세', deposit: 300, rent: 30, manage: 3,
-    dong: '황지동', tags: ['골목 코너', '큰 창'], structure: '단일 홀 · 공용 화장실', available: '즉시 입주', premium: '없음',
-    options: ['에어컨', '간판'], walk: { 편의점: 1, '태백역 · 버스터미널': 11, '경찰서 · 파출소': 5, '관광지 (황지연못)': 3 },
-    x: 36, y: 46, daysAgo: 0, tone: '#dcd6cb',
-  },
-  {
-    id: '100106', type: '사무실', floor: 3, totalFloors: 4, area: 40, deal: '월세', deposit: 500, rent: 35, manage: 6,
-    dong: '상장동', tags: ['엘리베이터 없음', '채광 좋음'], structure: '사무실 1 · 탕비 공간', available: '협의', premium: '없음',
-    options: ['에어컨', '화장실'], walk: { 편의점: 4, '태백역 · 버스터미널': 15, '경찰서 · 파출소': 9, '관광지 (태백산)': 40 },
-    x: 18, y: 62, daysAgo: 6, tone: '#d0d6da',
-  },
-  {
-    id: '100107', type: '빈집', floor: 1, totalFloors: 1, area: 66, deal: '월세', deposit: 200, rent: 20, manage: 0,
-    dong: '문곡소도동', tags: ['단독', '산 조망'], structure: '방 2 · 주방', available: '즉시 입주', premium: '없음',
-    options: ['주방', '주차'], walk: { 편의점: 10, '태백역 · 버스터미널': 20, '경찰서 · 파출소': 12, '관광지 (태백산)': 8 },
-    x: 58, y: 84, daysAgo: 4, tone: '#cdd5cb',
-  },
+  { id: 'TB-0264', use: '업무시설', sub: '업무시설', deal: '월세', deposit: 800, rent: 38, manage: 5, dong: '상장동', place: '황지로', floor: 1, totalFloors: 3, area: 42, walk: 6, zone: '태백 중심상권', img: 'hero-office', thumb: 'card-office', addr: '강원특별자치도 태백시 황지로 118', available: '즉시 입주', options: ['냉난방', '화장실', '간판'], pin: [232, 261] },
+  { id: 'TB-0101', use: '근린생활시설', sub: '근린생활시설', deal: '월세', deposit: 1000, rent: 55, manage: 7, dong: '황지동', place: '황지자유시장', floor: 1, totalFloors: 2, area: 52, walk: 2, zone: '황지자유시장', img: 'room-cafe', addr: '강원특별자치도 태백시 황지동 (시연용)', available: '즉시 입주', options: ['냉난방', '주방', '화장실'], pin: [232, 261] },
+  { id: 'TB-0102', use: '근린생활시설', sub: '일반음식점', deal: '월세', deposit: 1000, rent: 55, manage: 6, dong: '황지동', place: '황지자유시장', floor: 1, totalFloors: 3, area: 52, walk: 6, zone: '황지자유시장', img: 'room-wood', addr: '강원특별자치도 태백시 황지동 (시연용)', available: '협의', options: ['냉난방', '주방', '화장실', '간판'], pin: [99, 461] },
+  { id: 'TB-0103', use: '근린생활시설', sub: '일반음식점', deal: '월세', deposit: 500, rent: 32, manage: 4, dong: '황지동', place: '황지자유시장', floor: 1, totalFloors: 2, area: 46, walk: 10, zone: '황지자유시장', img: 'room-yellow', addr: '강원특별자치도 태백시 황지동 (시연용)', available: '즉시 입주', options: ['주방', '화장실'], pin: [99, 461] },
+  { id: 'TB-0201', use: '판매시설', sub: '판매시설', deal: '매매', price: 18000, dong: '황지동', place: '황지동', floor: 1, totalFloors: 1, area: 165, walk: 9, zone: '태백 중심상권', img: 'shop-mart', addr: '강원특별자치도 태백시 황지동 (시연용)', available: '협의', options: ['냉난방', '화장실', '주차', '간판'], pin: [259, 579] },
+  { id: 'TB-0202', use: '근린생활시설', sub: '근린생활시설', deal: '임대보증금', deposit: 4500, dong: '황지동', place: '황지동', floor: 2, totalFloors: 3, area: 86, walk: 7, zone: '태백 중심상권', img: 'shop-orange', addr: '강원특별자치도 태백시 황지동 (시연용)', available: '1개월 내', options: ['냉난방', '화장실'], pin: [259, 579] },
+  { id: 'TB-0301', use: '판매시설', sub: '판매시설', deal: '월세', deposit: 1000, rent: 45, manage: 5, dong: '황연동', place: '태백역 앞', floor: 1, totalFloors: 2, area: 60, walk: 4, zone: '태백역 상권', img: 'shop-blue', addr: '강원특별자치도 태백시 황연동 (시연용)', available: '즉시 입주', options: ['냉난방', '화장실', '간판'], pin: [40, 170] },
+  { id: 'TB-0302', use: '근린생활시설', sub: '근린생활시설', deal: '월세', deposit: 500, rent: 40, manage: 4, dong: '황연동', place: '태백역 앞', floor: 2, totalFloors: 4, area: 72, walk: 5, zone: '태백역 상권', img: 'shop-salon', addr: '강원특별자치도 태백시 황연동 (시연용)', available: '협의', options: ['냉난방', '화장실'], pin: [300, 400] },
+  { id: 'TB-0303', use: '근린생활시설', sub: '일반음식점', deal: '임대보증금', deposit: 3000, dong: '상장동', place: '상장동', floor: 1, totalFloors: 2, area: 58, walk: 8, zone: '상장 생활권', img: 'shop-bakery', addr: '강원특별자치도 태백시 상장동 (시연용)', available: '즉시 입주', options: ['주방', '화장실', '주차'], pin: [300, 400] },
+  { id: 'TB-0401', use: '숙박시설', sub: '숙박시설', deal: '매매', price: 62000, dong: '문곡소도동', place: '태백산 입구', floor: 2, totalFloors: 3, area: 330, walk: 9, zone: '태백산 관광권', img: 'shop-resort', addr: '강원특별자치도 태백시 문곡소도동 (시연용)', available: '협의', options: ['냉난방', '주방', '화장실', '주차', '간판'], pin: [150, 640] },
+  { id: 'TB-0402', use: '주거시설', sub: '주거시설', deal: '월세', deposit: 300, rent: 25, manage: 0, dong: '장성동', place: '장성동', floor: 0, totalFloors: 2, area: 99, walk: 12, zone: '장성 생활권', img: 'news-store', addr: '강원특별자치도 태백시 장성동 (시연용)', available: '즉시 입주', options: ['화장실', '주차'], pin: [150, 640] },
+  { id: 'TB-0403', use: '업무시설', sub: '업무시설', deal: '월세', deposit: 500, rent: 30, manage: 5, dong: '황지동', place: '황지로', floor: 3, totalFloors: 4, area: 40, walk: 3, zone: '태백 중심상권', img: 'card-store', addr: '강원특별자치도 태백시 황지동 (시연용)', available: '즉시 입주', options: ['냉난방', '화장실'], pin: [40, 170] },
 ];
 
-export const NOTICES = [
-  { id: 1, status: '모집중', dday: 'D-12', title: '청년 창업 지원사업 모집 (예시)', org: '태백시청', summary: '시연용 예시 공고예요. 실제 공고는 태백시청 누리집에서 확인하세요.' },
-  { id: 2, status: '모집중', dday: 'D-20', title: '빈 점포 리모델링 지원 (예시)', org: '태백시', summary: '시연용 예시 공고예요. 지원 조건은 실제 공고문에서 확인하세요.' },
-  { id: 3, status: '예정', dday: '예정', title: '로컬 창업 교육 프로그램 (예시)', org: '지역 창업 지원기관', summary: '시연용 예시예요.' },
-];
-
-export const STORIES = [
-  { id: 1, pages: 5, title: '탄광촌에서\n청년 마을로,\n태백의 오늘', tone: '#d8d3c8' },
-  { id: 2, pages: 4, title: '[창업자 인터뷰]\n황지동 작은 가게\n이야기', tone: '#cfd4d8' },
-];
-
-// 시연용 상권 데이터 (실제 공공데이터 연결 전 자리표시)
-export const MARKET = {
-  황지동: { people: 8400, peopleDiff: 3, traffic: 5200, road: '황지로', deals: 41, dealsStore: 17, dealsHouse: 24, rentPer33: 4.2, rentDiff: -6, hourly: [18, 32, 62, 80, 58, 40, 20], weekend: [20, 40, 78, 96, 70, 46, 22], ages: { '20대': 18, '30대': 21, '40대': 23, '50대+': 38 }, outsider: 34, biz: { 카페: 24, 음식점: 51, '공방·체험': 3 } },
-  장성동: { people: 3100, peopleDiff: -2, traffic: 2100, road: '장성로', deals: 15, dealsStore: 4, dealsHouse: 11, rentPer33: 2.6, rentDiff: -30, hourly: [22, 40, 50, 46, 44, 30, 12], weekend: [16, 30, 48, 52, 40, 26, 10], ages: { '20대': 9, '30대': 14, '40대': 22, '50대+': 55 }, outsider: 12, biz: { 카페: 6, 음식점: 19, '공방·체험': 1 } },
-  황연동: { people: 6200, peopleDiff: 1, traffic: 4300, road: '태백로', deals: 28, dealsStore: 11, dealsHouse: 17, rentPer33: 3.8, rentDiff: -12, hourly: [24, 46, 60, 64, 70, 38, 16], weekend: [18, 36, 64, 72, 60, 34, 14], ages: { '20대': 15, '30대': 19, '40대': 24, '50대+': 42 }, outsider: 27, biz: { 카페: 15, 음식점: 33, '공방·체험': 2 } },
-  철암동: { people: 1900, peopleDiff: 4, traffic: 1500, road: '철암로', deals: 9, dealsStore: 3, dealsHouse: 6, rentPer33: 1.9, rentDiff: -45, hourly: [10, 20, 34, 40, 30, 16, 6], weekend: [14, 30, 58, 66, 44, 20, 8], ages: { '20대': 8, '30대': 12, '40대': 18, '50대+': 62 }, outsider: 41, biz: { 카페: 3, 음식점: 8, '공방·체험': 1 } },
-};
-export const MARKET_DEFAULT = '황지동';
+export function getListing(id) {
+  return LISTINGS.find(l => l.id === id);
+}
 
 export function priceText(l) {
   if (!l) return '';
-  if (l.deal === '월세') return `월세 ${l.deposit}/${l.rent}`;
-  if (l.deal === '전세') return `전세 ${fmtMan(l.deposit)}`;
+  if (l.deal === '월세') return `보증금 ${l.deposit.toLocaleString()} · 월 ${l.rent}`;
   if (l.deal === '매매') return `매매 ${fmtMan(l.price)}`;
-  if (l.deal === '무상 임대') return '무상 임대';
-  return l.deal || '';
+  if (l.deal === '임대보증금') return `보증금 ${l.deposit.toLocaleString()}`;
+  return '임대료 협의';
+}
+
+export function pinText(l) {
+  if (l.deal === '월세') return `월 ${l.rent}`;
+  if (l.deal === '매매') return '매매';
+  return '보증금';
 }
 
 export function fmtMan(v) {
@@ -103,13 +61,50 @@ export function fmtMan(v) {
   return `${n.toLocaleString()}만`;
 }
 
-// 같은 동·같은 거래유형 시연용 매물로 비교 범위 계산 (건수와 함께 반환)
-export function compareRange(dong, deal, extra = []) {
-  const pool = [...LISTINGS, ...extra].filter(l => l.dong === dong && l.deal === deal);
-  if (!pool.length) return null;
-  const key = deal === '월세' ? 'rent' : deal === '전세' ? 'deposit' : deal === '매매' ? 'price' : null;
-  if (!key) return null;
-  const vals = pool.map(l => Number(l[key])).filter(v => v > 0);
-  if (!vals.length) return null;
-  return { min: Math.min(...vals), max: Math.max(...vals), count: vals.length, key };
+export const pyeong = m2 => Math.round((m2 / 3.3058) * 10) / 10;
+export const floorLabel = f => (f <= 0 ? '지하' : `${f}층`);
+export function metaText(l) {
+  return `${l.place} · ${floorLabel(l.floor)} · 전용 ${l.area}㎡`;
 }
+
+// ---- 필터 ----
+export const EMPTY_FILTER = { deal: [], priceMax: PRICE_MAX, area: [], floor: [], use: [] };
+
+function areaBucket(m2) {
+  const p = pyeong(m2);
+  if (p <= 40) return '40평 이하';
+  if (p <= 80) return '40~80평';
+  return '80평 이상';
+}
+function floorBucket(f) {
+  if (f <= 0) return '지하';
+  if (f >= 3) return '3층 이상';
+  return `${f}층`;
+}
+// 가격 상한은 보증금(매매는 매매가) 기준
+const priceBasis = l => (l.deal === '매매' ? l.price : l.deposit || 0);
+
+export function applyFilter(list, f, q = '') {
+  const query = q.trim();
+  return list.filter(l =>
+    (!query || l.dong.includes(query) || l.place.includes(query) || l.zone.includes(query)) &&
+    (!f.deal.length || f.deal.includes(l.deal)) &&
+    (f.priceMax >= PRICE_MAX || priceBasis(l) <= f.priceMax) &&
+    (!f.area.length || f.area.includes(areaBucket(l.area))) &&
+    (!f.floor.length || f.floor.includes(floorBucket(l.floor))) &&
+    (!f.use.length || f.use.includes(l.use)));
+}
+
+export function filterCounts(f) {
+  return {
+    price: f.deal.length + (f.priceMax < PRICE_MAX ? 1 : 0),
+    area: f.area.length,
+    floor: f.floor.length,
+    use: f.use.length,
+  };
+}
+
+// 시연용 상권 데이터 (Figma: AI_상권분석_리포트)
+export const MARKET = {
+  황지동: { summary: '주말 관광객 유입이 많고, 카페 대비 체험형 업종 경쟁이 적은 상권이에요.' },
+};
