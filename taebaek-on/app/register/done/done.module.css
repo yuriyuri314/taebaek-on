@@ -1,0 +1,36 @@
+.page { background: #fff; }
+.wrap { display: flex; flex-direction: column; align-items: center; padding: 36px 24px 40px; }
+.check { width: 68px; height: 68px; border-radius: 50%; background: var(--p600); color: #fff; display: grid; place-items: center; box-shadow: 0 0 0 8px var(--p100); animation: pop .45s cubic-bezier(.2,1.5,.4,1); }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+.title { padding-top: 22px; font-size: 23px; line-height: 31px; font-weight: 700; letter-spacing: -0.92px; }
+.sub { padding-top: 6px; font-size: 13px; color: var(--g700); }
+
+.map { position: relative; margin-top: 24px; width: 342px; max-width: 100%; height: 232px; border-radius: 20px; border: 1px solid var(--g200); overflow: hidden; background: var(--g100); }
+.map img { position: absolute; left: 0; top: 0; width: 390px; height: 730px; max-width: none; }
+.pin { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--g900); border: 2px solid #fff; color: #fff; font-size: 11px; line-height: 16px; font-weight: 700; white-space: nowrap; filter: drop-shadow(0 5px 3.5px rgba(32,41,44,.35)); animation: drop .5s cubic-bezier(.2,1.4,.4,1) .15s both; }
+.pinDot { width: 6px; height: 6px; border-radius: 50%; background: var(--p300); }
+@keyframes drop { from { transform: translate(-50%, -80%); opacity: 0; } to { transform: translate(-50%, -50%); opacity: 1; } }
+.mapTag { position: absolute; left: 12px; bottom: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.92); color: var(--g700); font-size: 10px; font-weight: 700; }
+
+.card { margin-top: 16px; width: 342px; max-width: 100%; padding: 18px; border-radius: 20px; border: 1px solid var(--g200); background: #fff; box-shadow: 0 4px 14px rgba(32,41,44,.05); }
+.cardTop { display: flex; align-items: center; gap: 14px; }
+.thumb { width: 64px; height: 64px; border-radius: 14px; object-fit: cover; flex: none; background: var(--g100); }
+.cardHead { min-width: 0; }
+.cardHead h2 { font-size: 18px; line-height: 26px; font-weight: 700; letter-spacing: -0.5px; }
+.cardHead p { font-size: 12px; color: var(--g500); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl { display: grid; grid-template-columns: 84px 1fr; row-gap: 10px; padding-top: 16px; margin-top: 16px; border-top: 1px solid var(--g100); font-size: 13px; }
+.dl dt { color: var(--g500); }
+.dl dd { font-weight: 600; color: var(--g900); }
+.dl em { font-style: normal; font-weight: 500; color: var(--p600); }
+.ok { color: var(--p700); }
+.low { color: #027a48; }
+.high { color: #b54708; }
+.note { padding-top: 12px; font-size: 10px; color: var(--g500); }
+
+.btns { margin-top: 28px; width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.btns > a { width: 100%; max-width: 100%; }
+.btnLine { height: 56px; border-radius: 17px; border: 1px solid #d9d9d9; background: #fff; color: var(--g700); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 700; transition: background .15s, transform .1s; }
+.btnLine:active { background: var(--g100); transform: scale(.98); }
+
+.missing { padding: 60px 24px; text-align: center; color: var(--g500); font-size: 14px; line-height: 24px; }
+.missing a { color: var(--p600); font-weight: 700; }

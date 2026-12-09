@@ -1,11 +1,11 @@
 'use client';
 
-import { Suspense, useEffect } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useParams, useSearchParams } from 'next/navigation';
-import { X, MapPin, Snowflake, CookingPot, Bath, Car, PanelTop, Store, TrainFront, ShieldCheck, Landmark, ChartColumn, ChevronRight, Building2, User, Phone, MessageSquare } from 'lucide-react';
-import { getListing, priceText, metaText, pyeong, floorLabel } from '@/lib/data';
-import { addRecent } from '@/lib/client';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import { X, MapPin, Snowflake, CookingPot, Bath, Car, PanelTop, Store, TrainFront, ShieldCheck, Landmark, ChartColumn, ChevronRight, Building2, User, Phone, MessageSquare, Sparkles, Trash2 } from 'lucide-react';
+import { getListing, priceText, metaText, pyeong, floorLabel, imgOf } from '@/lib/data';
+import { addRecent, findListing, removeMyListing } from '@/lib/client';
 import { Shell, useBack, useToast } from '@/components/shell';
 import s from './detail.module.css';
 
@@ -22,9 +22,14 @@ function DetailInner() {
   const from = useSearchParams().get('from') === 'map' ? '/map' : '/list';
   const back = useBack(from);
   const [toast, show] = useToast();
-  const l = getListing(id);
+  const router = useRouter();
+  // 시연 매물은 바로, 내가 등록한 공간은 이 기기 저장소에서 찾음
+  const [l, setL] = useState(() => getListing(id) || undefined);
+  useEffect(() => { if (!l) setL(findListing(id) || null); }, [id, l]);
   useEffect(() => { if (l) addRecent(l.id); }, [l]);
+  const [confirmDel, setConfirmDel] = useState(false);
 
+  if (l === undefined) return <Shell active={from}><div style={{ height: 300 }} /></Shell>;
   if (!l) return (
     <Shell active={from}><p style={{ padding: 40, textAlign: 'center' }}>매물을 찾을 수 없어요. <Link href="/list" style={{ color: 'var(--p600)' }}>리스트로</Link></p></Shell>
   );
@@ -42,13 +47,13 @@ function DetailInner() {
     <Shell active={from} className="gray">
       <div className={s.stack}>
         <div className={s.hero}>
-          <img src={`/img/${l.img}.png`} alt="" />
+          <img src={imgOf(l)} alt="" />
           <button className={s.close} onClick={back} aria-label="상세페이지 닫기"><X size={20} /></button>
         </div>
 
         <section className={s.sec}>
           <div className={s.topRow}>
-            <span className={s.usePill}>{l.use}</span>
+            <span className={s.usePill}>{l.mine ? `내 공간 · ${l.use}` : l.use}</span>
             <span className={s.no}>매물번호 {l.id}</span>
           </div>
           <h1 className={s.price}>{priceText(l)}</h1>
@@ -89,16 +94,16 @@ function DetailInner() {
             <img src="/img/map-small.png" alt="매물 위치 지도 (시연용 이미지)" />
             <span className={s.mapPin}><MapPin size={20} fill="#fff" strokeWidth={1.5} /></span>
           </div>
-          <p className={s.mapAddr}>{l.addr} · 상세 위치는 문의 시 안내</p>
+          <p className={s.mapAddr}>{l.addr}{l.mine ? '' : ' · 상세 위치는 문의 시 안내'}</p>
         </section>
 
         <section className={s.sec} style={{ paddingTop: 16, paddingBottom: 16 }}>
-          <h2 className={s.h2}>생활시설</h2>
-          <ul className={s.fac}>
+          <h2 className={s.h2}>{l.mine ? '주변 상권' : '생활시설'}</h2>
+          {!l.mine && <ul className={s.fac}>
             {facilities.map(({ name, Icon, min }) => (
               <li key={name}><Icon size={20} strokeWidth={1.6} /><span>{name}</span><em>도보 {min}분</em></li>
             ))}
-          </ul>
+          </ul>}
           <Link href={`/ai?tab=market&dong=${encodeURIComponent(l.dong)}`} className={s.aiBtn}>
             <span className={s.aiIcon}><ChartColumn size={20} /></span>
             <span className={s.aiText}><b>이 동네 상권, AI로 분석해 볼까요?</b><small>유동인구·교통량·주변 업종 리포트</small></span>
@@ -106,6 +111,22 @@ function DetailInner() {
           </Link>
         </section>
 
+        {l.mine ? (
+          <>
+        <section className={s.sec} style={{ paddingTop: 16, paddingBottom: 24, gap: 16 }}>
+          <h2 className={s.h2}>AI 공간 분석</h2>
+          <div className={s.agent}>
+            <span className={s.avatar}><Sparkles size={24} strokeWidth={1.6} /></span>
+            <div><h3>{l.ai?.summary || '등록한 사진과 정보를 바탕으로 정리했어요.'}</h3><p>{l.ai?.recommend?.length ? `어울리는 업종: ${l.ai.recommend.join(', ')}` : '어울리는 업종은 사진을 올리면 분석해 드려요'}<br />{l.createdAt ? `${new Date(l.createdAt).toLocaleDateString('ko-KR')} 등록 · 이 기기에만 저장돼요` : '이 기기에만 저장돼요'}</p></div>
+          </div>
+          <div className={s.btns}>
+            <button className={s.btnLine} onClick={() => (confirmDel ? (removeMyListing(l.id), router.replace('/my/likes?tab=mine')) : setConfirmDel(true))}><Trash2 size={16} />{confirmDel ? '한 번 더 누르면 삭제' : '등록 삭제'}</button>
+            <Link className={s.btnDark} href="/register"><Building2 size={16} />공간 더 등록하기</Link>
+          </div>
+        </section>
+          </>
+        ) : (
+          <>
         <section className={s.sec} style={{ paddingTop: 16, paddingBottom: 16, gap: 16 }}>
           <h2 className={s.h2}>부동산 정보</h2>
           <div className={s.agent}>
@@ -129,6 +150,8 @@ function DetailInner() {
             <button className={s.btnDark} onClick={() => demo('문자')}><MessageSquare size={16} />건물주 문자</button>
           </div>
         </section>
+          </>
+        )}
       </div>
       {toast}
     </Shell>

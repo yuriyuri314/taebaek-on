@@ -9,6 +9,8 @@ export const maxDuration = 60;
 const CATEGORIES = ['요식', '뷰티', '패션', '일반사무', '의료건강', '제조업', '숙박', '유통', '교육', '건설'];
 const BUDGETS = ['1,000만원 미만', '1,000만원 ~ 3,000만원', '3,000만원 ~ 5,000만원', '5,000만원 ~ 1억원', '1억원 이상'];
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const USES = ['근린생활시설', '업무시설', '주거시설', '판매시설', '숙박시설'];
+const OPTION_NAMES = ['냉난방', '주방', '화장실', '주차', '간판'];
 const RESOURCE_TEXT = Object.entries(LOCAL_RESOURCES).map(([k, v]) => `${k}: ${v.join(', ')}`).join(' / ');
 
 const BASE_RULES = `
@@ -159,6 +161,29 @@ function parseJson(text) {
   }
 }
 
+function spacePrompt(info) {
+  return `당신은 태백의 빈 공간을 청년 창업 공간으로 등록하도록 돕는 '태백이 AI'다.
+등록자가 올린 공간 사진${info ? `과 정보(${info})` : ''}를 보고 아래 JSON 형식으로만 답하라.
+{
+ "use": "${USES.join('|')}" 중 사진에 가장 가까운 건물용도 하나,
+ "summary": "공간의 특징을 한 문장으로 (40자 이내, 예: 통창으로 햇빛이 잘 드는 1층 상가 공간이에요)",
+ "recommend": ["${CATEGORIES.join('|')}" 중 이 공간에 어울리는 창업 분야 2개],
+ "options": ["${OPTION_NAMES.join('|')}" 중 사진에서 확인되는 것만]
+}
+${BASE_RULES}
+- 사진에서 보이지 않는 것은 추측하지 않는다. 사람 얼굴·차량 번호 등 개인정보는 언급하지 않는다.`;
+}
+
+function normSpace(p, demo) {
+  const recommend = arr(p?.recommend, 4).filter(x => CATEGORIES.includes(x)).slice(0, 2);
+  return {
+    use: USES.includes(p?.use) ? p.use : demo.use,
+    summary: str(p?.summary, 60) || demo.summary,
+    recommend: recommend.length ? recommend : demo.recommend,
+    options: arr(p?.options, 5).filter(x => OPTION_NAMES.includes(x)),
+  };
+}
+
 // ---------------- 핸들러 ----------------
 export async function POST(req) {
   let body;
@@ -217,6 +242,24 @@ export async function POST(req) {
     const out = await callGemini({ system: chatSystem(), json: false, contents });
     if (out.error) return Response.json({ error: out.error }, { status: out.status });
     return Response.json({ demo: false, text: out.text.slice(0, 2000) });
+  }
+
+  // ---- 빈 공간 사진 분석 ----
+  if (task === 'space') {
+    const imgs = arr(body.images, 3);
+    if (!imgs.length) return badRequest('공간 사진을 한 장 이상 올려 주세요.');
+    for (const i of imgs) {
+      if (typeof i?.data !== 'string' || !IMAGE_TYPES.includes(i.mimeType) || i.data.length > 1_400_000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(i.data)) return badRequest('사진 형식이 올바르지 않아요.');
+    }
+    const info = str(body.info, 200);
+    const demo = { use: '근린생활시설', summary: '창업 공간으로 활용하기 좋은 상가 공간이에요.', recommend: ['요식', '뷰티'], options: [] };
+    if (!hasKey) return Response.json({ demo: true, result: demo });
+    const parts = [{ text: '이 공간 사진을 분석해 JSON으로 답해 주세요.' }, ...imgs.map(i => ({ inline_data: { mime_type: i.mimeType, data: i.data } }))];
+    const out = await callGemini({ system: spacePrompt(info), json: true, contents: [{ role: 'user', parts }] });
+    if (out.error) return Response.json({ error: out.error }, { status: out.status });
+    const parsed = parseJson(out.text);
+    if (!parsed) return Response.json({ error: '분석 결과를 읽지 못했어요. 다시 시도해 주세요.' }, { status: 502 });
+    return Response.json({ demo: false, result: normSpace(parsed, demo) });
   }
 
   return badRequest('알 수 없는 요청이에요.');

@@ -3,7 +3,8 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { X } from 'lucide-react';
-import { LISTINGS, applyFilter, pinText } from '@/lib/data';
+import { applyFilter, pinText } from '@/lib/data';
+import { useAllListings } from '@/lib/client';
 import { CATEGORY_FILTERS } from '@/lib/content';
 import { Shell } from '@/components/shell';
 import { FilterBar, MapCard, EMPTY_FILTER } from '@/components/filters';
@@ -22,13 +23,15 @@ function MapInner() {
   const [open, setOpen] = useState(null);
   const [pinKey, setPinKey] = useState(null);
 
-  const list = useMemo(() => applyFilter(LISTINGS, filter, query), [filter, query]);
+  const all = useAllListings();
+  const list = useMemo(() => applyFilter(all, filter, query), [all, filter, query]);
   const pins = useMemo(() => {
     const g = new Map();
-    list.forEach(l => { const k = l.pin.join(','); if (!g.has(k)) g.set(k, []); g.get(k).push(l); });
+    list.forEach(l => { const k = (l.mine ? 'mine:' + l.id : l.pin.join(',')); if (!g.has(k)) g.set(k, []); g.get(k).push(l); });
     return [...g.entries()];
   }, [list]);
-  const shown = pinKey ? list.filter(l => l.pin.join(',') === pinKey) : list;
+  const keyOf = l => (l.mine ? 'mine:' + l.id : l.pin.join(','));
+  const shown = pinKey ? list.filter(l => keyOf(l) === pinKey) : list;
   useEffect(() => { if (pinKey && !pins.some(([k]) => k === pinKey)) setPinKey(null); }, [pins, pinKey]);
 
   // ---- 바텀시트 드래그 ----
@@ -71,13 +74,13 @@ function MapInner() {
           {pins.map(([k, ls]) => (
             <button
               key={k}
-              className={`${s.pin} ${pinKey === k ? s.pinOn : ''}`}
+              className={`${s.pin} ${ls[0].mine ? s.pinMine : ''} ${pinKey === k ? s.pinOn : ''}`}
               style={{ left: ls[0].pin[0], top: ls[0].pin[1] }}
               onPointerDown={e => e.stopPropagation()}
               onClick={() => { setPinKey(pinKey === k ? null : k); setHeight(maxH); }}
               aria-label={`${ls[0].dong} 매물 ${ls.length}개`}
             >
-              {pinText(ls[0])}
+              {ls[0].mine ? '내 공간' : pinText(ls[0])}
             </button>
           ))}
         </div>

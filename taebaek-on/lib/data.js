@@ -108,3 +108,28 @@ export function filterCounts(f) {
 export const MARKET = {
   황지동: { summary: '주말 관광객 유입이 많고, 카페 대비 체험형 업종 경쟁이 적은 상권이에요.' },
 };
+
+// ---------- 빈 공간 등록 (내가 등록한 공간) ----------
+// 사진: 내가 등록한 공간은 올린 사진(dataURL), 시연 매물은 /img 폴더 이미지
+export function imgOf(l, thumb = false) {
+  if (!l) return '';
+  if (l.photos?.length) return thumb ? (l.thumbUrl || l.photos[0]) : l.photos[0];
+  return `/img/${thumb ? (l.thumb || l.img) : l.img}.png`;
+}
+
+// 동별 지도 핀 위치 (지도 이미지 390x730 기준)
+export const DONG_PINS = {
+  황지동: [182, 352], 상장동: [292, 318], 황연동: [74, 244], 장성동: [118, 598],
+  문곡소도동: [214, 668], 철암동: [318, 612], 삼수동: [62, 420], 구문소동: [262, 700], 통동: [326, 478],
+};
+export const DONG_NAMES = DONGS;
+
+// 주변 시세: 같은 동·같은 거래유형 매물 기준 (없으면 태백 전체)
+export function marketRange(dong, deal) {
+  let pool = LISTINGS.filter(l => l.deal === deal && l.dong === dong);
+  if (pool.length < 2) pool = LISTINGS.filter(l => l.deal === deal);
+  if (!pool.length) return null;
+  const pick = k => pool.map(l => l[k]).filter(v => Number.isFinite(v));
+  const range = k => { const v = pick(k); return v.length ? [Math.min(...v), Math.max(...v)] : null; };
+  return { deposit: range('deposit'), rent: range('rent'), price: range('price'), local: pool.every(l => l.dong === dong) };
+}

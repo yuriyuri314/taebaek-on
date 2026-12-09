@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Search, ChevronDown, RotateCcw, Check, MapPin } from 'lucide-react';
-import { AREA_OPTIONS, DEAL_TYPES, FLOOR_OPTIONS, PRICE_MAX, USE_OPTIONS, EMPTY_FILTER, filterCounts, fmtMan, metaText, priceText } from '@/lib/data';
+import { AREA_OPTIONS, DEAL_TYPES, FLOOR_OPTIONS, PRICE_MAX, USE_OPTIONS, EMPTY_FILTER, filterCounts, fmtMan, metaText, priceText, imgOf } from '@/lib/data';
 import { LikeButton } from './shell';
 import s from './filters.module.css';
 
@@ -108,11 +108,11 @@ export { EMPTY_FILTER };
 export function MapCard({ l, from = 'map' }) {
   return (
     <Link href={`/listing/${l.id}?from=${from}`} className={s.mapCard}>
-      <img className={s.mapThumb} src={`/img/${l.thumb || l.img}.png`} alt="" />
+      <img className={s.mapThumb} src={imgOf(l, true)} alt="" />
       <div className={s.mapInfo}>
         <div className={s.mapTop}>
           <span className={s.use}>{l.sub}</span>
-          <span className={s.walk}>도보 {l.walk}분</span>
+          {l.mine ? <span className={s.walk}>내 공간</span> : <span className={s.walk}>도보 {l.walk}분</span>}
         </div>
         <h3 className={s.mapPrice}>{priceText(l)}</h3>
         <p className={s.meta}>{metaText(l)}</p>
@@ -126,11 +126,11 @@ export function ListCard({ l, from = 'list', compact = false }) {
   return (
     <Link href={`/listing/${l.id}?from=${from}`} className={`${s.listCard} ${compact ? s.compact : ''}`}>
       <div className={s.listThumb}>
-        <img src={`/img/${l.thumb || l.img}.png`} alt="" />
-        {!compact && <span className={s.walkDark}>도보 {l.walk}분</span>}
+        <img src={imgOf(l, true)} alt="" />
+        {!compact && !l.mine && <span className={s.walkDark}>도보 {l.walk}분</span>}
       </div>
       <div className={s.listInfo}>
-        {compact ? <span className={s.use}>{l.sub}</span> : <span className={s.usePill}>{l.sub}</span>}
+        {compact ? <span className={s.use}>{l.mine ? '내 공간 · ' : ''}{l.sub}</span> : <span className={`${s.usePill} ${l.mine ? s.minePill : ''}`}>{l.mine ? '내 공간 · ' : ''}{l.sub}</span>}
         <h3 className={s.listPrice}>{priceText(l)}</h3>
         <p className={s.meta}>{metaText(l)}</p>
         {!compact && <p className={s.zone}><MapPin size={12} />{l.zone}</p>}

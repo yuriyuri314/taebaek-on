@@ -1,5 +1,8 @@
 'use client';
 
+import { useEffect, useMemo, useState } from 'react';
+import { LISTINGS } from '@/lib/data';
+
 // ---------- 저장소 (이 기기 브라우저에만 저장, 시연용) ----------
 function safeGet(storage, key, fallback) {
   try {
@@ -41,6 +44,29 @@ export function addRecent(id) {
 
 export function myListings() {
   return local.get('myListings', []);
+}
+
+// 내가 등록한 공간 저장 (사진 때문에 용량이 크면 오래된 것부터 정리)
+export function saveMyListing(item) {
+  let list = [item, ...myListings().filter(l => l.id !== item.id)];
+  while (list.length && !local.set('myListings', list)) {
+    if (list.length === 1) return false;
+    list = list.slice(0, -1);
+  }
+  return true;
+}
+export function removeMyListing(id) {
+  local.set('myListings', myListings().filter(l => l.id !== id));
+}
+
+// 시연 매물 + 내가 등록한 공간 (내 공간이 맨 앞)
+export function useAllListings() {
+  const [mine, setMine] = useState([]);
+  useEffect(() => { setMine(myListings()); }, []);
+  return useMemo(() => [...mine, ...LISTINGS], [mine]);
+}
+export function findListing(id) {
+  return LISTINGS.find(l => l.id === id) || myListings().find(l => l.id === id) || null;
 }
 
 // ---------- 이미지 줄이기 (전송 크기 제한을 지키기 위해) ----------

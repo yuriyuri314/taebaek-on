@@ -25,3 +25,6 @@
 .clear { display: flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 600; color: var(--p700); background: var(--p100); padding: 6px 10px; border-radius: 999px; }
 .cards { flex: 1; min-height: 0; padding: 0 16px 16px; display: flex; flex-direction: column; gap: 15px; }
 .empty { text-align: center; color: var(--g500); font-size: 13px; padding: 24px 0; }
+
+/* 내가 등록한 공간 핀 */
+.pinMine { background: var(--g900); filter: drop-shadow(0 5px 3.5px rgba(32,41,44,.35)); }

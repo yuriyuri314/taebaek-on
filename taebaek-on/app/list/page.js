@@ -1,7 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { LISTINGS, applyFilter } from '@/lib/data';
+import { applyFilter } from '@/lib/data';
+import { useAllListings } from '@/lib/client';
 import { Shell } from '@/components/shell';
 import { FilterBar, ListCard, EMPTY_FILTER } from '@/components/filters';
 
@@ -10,7 +11,8 @@ export default function ListPage() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState(EMPTY_FILTER);
   const [open, setOpen] = useState(null);
-  const list = useMemo(() => applyFilter(LISTINGS, filter, query), [filter, query]);
+  const all = useAllListings();
+  const list = useMemo(() => applyFilter(all, filter, query), [all, filter, query]);
   return (
     <Shell active="/list">
       <div style={{ position: 'relative', zIndex: 20 }}>
