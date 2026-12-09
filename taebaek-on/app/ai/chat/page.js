@@ -12,7 +12,9 @@ const GREETING = { role: 'model', text: '안녕하세요! 태백에서 창업을
 
 function Bubble({ m }) {
   const ids = [...new Set([...m.text.matchAll(/\[매물:([A-Z]+-\d+)\]/g)].map(x => x[1]))];
-  const text = m.text.replace(/\[매물:([A-Z]+-\d+)\]/g, '').replace(/\s+\n/g, '\n');
+  // 매물 태그는 아래 카드로 보여주고, 글 안에서는 '황지자유시장 1층 매물'처럼 이름으로 바꿈
+  const label = id => { const l = LISTINGS.find(x => x.id === id); return l ? `${l.place} ${l.floor > 0 ? l.floor + '층' : '지하'} 매물` : '추천 매물'; };
+  const text = m.text.replace(/\[매물:([A-Z]+-\d+)\]/g, (_, id) => label(id)).replace(/\s+\n/g, '\n');
   if (m.role === 'user') return <div className={`${s.row} ${s.me}`}><div className={s.userBubble}>{m.text}</div></div>;
   return (
     <div className={s.row}>
