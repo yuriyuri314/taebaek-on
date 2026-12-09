@@ -103,16 +103,27 @@ async function callGemini({ system, contents, json }) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 50_000);
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const send = (fast) => fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({
         system_instruction: { parts: [{ text: system }] },
         contents,
-        generationConfig: { temperature: 0.7, ...(json ? { responseMimeType: 'application/json' } : {}) },
+        generationConfig: {
+          temperature: 0.7,
+          ...(json ? { responseMimeType: 'application/json' } : {}),
+          // 빠른 응답을 위해 생각 단계를 줄임 (Gemini 3 이상)
+          ...(fast ? { thinkingConfig: { thinkingLevel: 'low' } } : {}),
+        },
       }),
       signal: ctrl.signal,
     });
+    const started = Date.now();
+    let res = await send(true);
+    // 이 설정을 모르는 모델이면 설정 없이 한 번 더 시도
+    if (res.status === 400) res = await send(false);
+    console.log(`[ai] model=${model} status=${res.status} ms=${Date.now() - started}`);
     if (res.status === 429) return { error: '무료 사용량 한도에 도달했어요. 잠시 후 다시 시도해 주세요.', status: 429 };
     if (res.status === 404) return { error: `AI 모델(${model})을 찾을 수 없어요. Vercel의 GEMINI_MODEL 값을 확인해 주세요.`, status: 502 };
     if (res.status === 400 || res.status === 403) return { error: 'AI 연결 설정(API 키·모델)을 확인해 주세요.', status: 502 };
@@ -122,6 +133,7 @@ async function callGemini({ system, contents, json }) {
     if (!text) return { error: '결과가 비어 있어요. 다시 시도해 주세요.', status: 502 };
     return { text };
   } catch (e) {
+    console.log(`[ai] model=${model} failed: ${e?.name || e}`);
     if (e?.name === 'AbortError') return { error: 'AI 응답이 늦어지고 있어요. 다시 시도해 주세요.', status: 504 };
     return { error: 'AI 서비스에 연결하지 못했어요.', status: 502 };
   } finally {
