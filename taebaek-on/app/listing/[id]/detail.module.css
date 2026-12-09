@@ -21,11 +21,11 @@
 .opts { padding-top: 20px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
 .opt { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 10px; line-height: 15px; font-weight: 600; color: var(--g700); }
 .optIcon { width: 44px; height: 44px; display: grid; place-items: center; color: var(--g700); }
-.optOff { opacity: .3; }
+.optOff { }
 
 .map { position: relative; margin-top: 20px; height: 220px; border-radius: 20px; border: 1px solid var(--g200); overflow: hidden; }
 .map img { width: 100%; height: 218px; object-fit: cover; }
-.mapPin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%; background: var(--p500); border: 3px solid #fff; color: #fff; display: grid; place-items: center; box-shadow: 0 10px 15px rgba(0,0,0,.1), 0 4px 6px rgba(0,0,0,.1); animation: pinPulse 2s ease-in-out infinite; }
+.mapPin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%; background: var(--p500); border: 3px solid #fff; color: #fff; display: grid; place-items: center; box-shadow: 0 10px 15px rgba(0,0,0,.1), 0 4px 6px rgba(0,0,0,.1); }
 @keyframes pinPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(0,177,209,.45), 0 4px 6px rgba(0,0,0,.1); } 50% { box-shadow: 0 0 0 10px rgba(0,177,209,0), 0 4px 6px rgba(0,0,0,.1); } }
 .mapAddr { padding-top: 12px; font-size: 12px; line-height: 18px; font-weight: 500; color: var(--g500); }
 

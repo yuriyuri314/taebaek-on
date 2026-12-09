@@ -23,7 +23,7 @@ function LikesInner() {
   }, [recent]);
   const items = (ids || []).map(id => LISTINGS.find(l => l.id === id)).filter(Boolean);
   return (
-    <Shell active="/my" className="gray">
+    <Shell active="none">
       <div className={s.subHead}>
         <button className={s.backBtn} onClick={back} aria-label="뒤로"><ArrowLeft size={20} /></button>
         <div>

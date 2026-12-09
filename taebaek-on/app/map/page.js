@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { ChevronUp, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { LISTINGS, applyFilter, pinText } from '@/lib/data';
 import { CATEGORY_FILTERS } from '@/lib/content';
 import { Shell } from '@/components/shell';
@@ -77,7 +77,7 @@ function MapInner() {
               onClick={() => { setPinKey(pinKey === k ? null : k); setHeight(maxH); }}
               aria-label={`${ls[0].dong} 매물 ${ls.length}개`}
             >
-              {pinText(ls[0])}{ls.length > 1 && <span className={s.pinCount}>{ls.length}</span>}
+              {pinText(ls[0])}
             </button>
           ))}
         </div>
@@ -96,10 +96,10 @@ function MapInner() {
         <div className={s.handleArea} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
           <span className={s.handle} />
           <div className={s.sheetHead}>
-            <h2>이 지역 창업 공간 <em>{shown.length}</em></h2>
+            <h2>이 지역 창업 공간</h2>
             {pinKey
               ? <button className={s.clear} onPointerDown={e => e.stopPropagation()} onClick={() => setPinKey(null)}>전체 보기 <X size={14} /></button>
-              : <ChevronUp size={20} className={`${s.arrow} ${expanded ? s.arrowDown : ''}`} />}
+              : null}
           </div>
         </div>
         <div className={s.cards} style={{ overflowY: expanded ? 'auto' : 'hidden' }}>

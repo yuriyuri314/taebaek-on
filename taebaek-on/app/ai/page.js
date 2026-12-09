@@ -22,6 +22,7 @@ function PlanForm() {
   const [err, setErr] = useState('');
 
   async function submit() {
+    if (!cats.length) { setErr('관심 있는 분야를 하나 이상 골라 주세요.'); return; }
     setLoading(true); setErr('');
     const conditions = { categories: cats, budget, detail };
     try {
@@ -41,7 +42,7 @@ function PlanForm() {
           {FIELDS.flat().map(c => {
             const on = cats.includes(c);
             return (
-              <button key={c} className={`${s.aiChip} ${on ? s.aiChipOn : ''}`} aria-pressed={on} onClick={() => setCats(on ? cats.filter(x => x !== c) : [...cats, c])}>{c}</button>
+              <button key={c} className={`${s.aiChip} ${on ? s.aiChipOn : ''}`} aria-pressed={on} onClick={() => { setErr(''); setCats(on ? cats.filter(x => x !== c) : [...cats, c]); }}>{c}</button>
             );
           })}
         </div>
@@ -64,10 +65,9 @@ function PlanForm() {
       </section>
 
       {err && <p className="error" style={{ margin: '0 16px' }}>{err}</p>}
-      <button className={a.btnM} onClick={submit} disabled={loading || !cats.length}>
+      <button className={a.btnM} onClick={submit} disabled={loading}>
         {loading ? <><span className="spinner" />리포트를 만드는 중…</> : <><Store size={18} />맞춤 창업 리포트 받기</>}
       </button>
-      {!cats.length && <p className={s.hint}>관심 있는 분야를 하나 이상 골라 주세요</p>}
     </div>
   );
 }
@@ -103,7 +103,7 @@ function MarketForm({ initial }) {
         <div className={s.mapBox}>
           <img src="/img/map-small.png" alt="태백시 황지동 상권 지도 (시연용 이미지)" />
           <button className={s.mapPin} onClick={() => setDong('황지동')} aria-label="황지동을 분석 위치로 선택">
-            <span className={s.mapPinDot}><MapPin size={20} /></span>
+            <span className={s.mapPinDot}><MapPin size={20} fill="#fff" strokeWidth={1.5} /></span>
             <span className={s.mapPinLabel}>{dong.trim() ? `${dong.trim()} 분석` : '분석 위치'}</span>
           </button>
         </div>

@@ -12,7 +12,7 @@ export default function NoticeDetail() {
   const back = useBack('/home');
   const n = NOTICES.find(x => x.id === id) || NOTICES[1];
   return (
-    <Shell header={false} active="/home">
+    <Shell header={false} active="none">
       <div className={s.hero}>
         <img src={`/img/${n.hero || n.img}.png`} alt="" />
         <span className={s.heroShade} />

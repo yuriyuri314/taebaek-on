@@ -58,7 +58,8 @@ export default function Chat() {
 
   async function send() {
     const t = input.trim();
-    if (!t || loading) return;
+    if (!t) { taRef.current?.focus(); return; }
+    if (loading) return;
     setErr('');
     const next = [...msgs, { role: 'user', text: t }];
     setMsgs(next); setInput(''); setLoading(true);
@@ -97,7 +98,7 @@ export default function Chat() {
             onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }}
             placeholder="창업에 대해 궁금한 점을 물어보세요"
           />
-          <button type="submit" className={s.send} disabled={loading || !input.trim()} aria-label="메시지 보내기"><Send size={16} /></button>
+          <button type="submit" className={s.send} disabled={loading} aria-label="메시지 보내기"><Send size={16} /></button>
         </form>
         <p className={s.disclaimer}>AI 답변은 참고용이며 주요 정보는 다시 확인해 주세요.</p>
       </div>

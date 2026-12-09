@@ -12,7 +12,7 @@ export default function NewsDetail() {
   const back = useBack('/home');
   const n = NEWS.find(x => x.id === id) || NEWS[1];
   return (
-    <Shell header={false} active="/home">
+    <Shell header={false} active="none">
       <div className={s.newsHero}>
         <img src={`/img/${n.img}.png`} alt="" />
         <span className={s.newsShade} />

@@ -3,7 +3,7 @@
 import { Suspense, useEffect } from 'react';
 import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
-import { X, MapPin, Snowflake, CookingPot, Bath, Car, Signpost, Store, TrainFront, ShieldCheck, Trees, ChartColumn, ChevronRight, Building2, User, Phone, MessageSquare } from 'lucide-react';
+import { X, MapPin, Snowflake, CookingPot, Bath, Car, PanelTop, Store, TrainFront, ShieldCheck, Landmark, ChartColumn, ChevronRight, Building2, User, Phone, MessageSquare } from 'lucide-react';
 import { getListing, priceText, metaText, pyeong, floorLabel } from '@/lib/data';
 import { addRecent } from '@/lib/client';
 import { Shell, useBack, useToast } from '@/components/shell';
@@ -14,7 +14,7 @@ const OPTIONS = [
   { name: '주방', Icon: CookingPot },
   { name: '화장실', Icon: Bath },
   { name: '주차', Icon: Car },
-  { name: '간판', Icon: Signpost },
+  { name: '간판', Icon: PanelTop },
 ];
 
 function DetailInner() {
@@ -34,7 +34,7 @@ function DetailInner() {
     { name: '편의점', Icon: Store, min: Math.max(1, walkBase - 4) },
     { name: '태백역·버스터미널', Icon: TrainFront, min: walkBase },
     { name: '황지지구대', Icon: ShieldCheck, min: Math.max(2, walkBase - 1) },
-    { name: '황지연못', Icon: Trees, min: walkBase + 2 },
+    { name: '황지연못', Icon: Landmark, min: walkBase + 2 },
   ];
   const demo = msg => show(`시연용 매물이라 ${msg}는 연결되지 않아요`);
 
@@ -87,7 +87,7 @@ function DetailInner() {
           <h2 className={s.h2}>위치</h2>
           <div className={s.map}>
             <img src="/img/map-small.png" alt="매물 위치 지도 (시연용 이미지)" />
-            <span className={s.mapPin}><MapPin size={20} /></span>
+            <span className={s.mapPin}><MapPin size={20} fill="#fff" strokeWidth={1.5} /></span>
           </div>
           <p className={s.mapAddr}>{l.addr} · 상세 위치는 문의 시 안내</p>
         </section>
