@@ -100,52 +100,55 @@ function badRequest(msg) {
 async function callGemini({ system, contents, json }) {
   const key = process.env.GEMINI_API_KEY;
   const model = process.env.GEMINI_MODEL || 'gemini-flash-latest';
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 50_000);
-  try {
-    const send = (m, fast) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({
-        system_instruction: { parts: [{ text: system }] },
-        contents,
-        generationConfig: {
-          temperature: 0.7,
-          ...(json ? { responseMimeType: 'application/json' } : {}),
-          // 빠른 응답을 위해 생각 단계를 줄임 (Gemini 3 이상)
-          ...(fast ? { thinkingConfig: { thinkingLevel: 'low' } } : {}),
-        },
-      }),
-      signal: ctrl.signal,
-    });
-    const started = Date.now();
-    // 모델이 바쁠 때(503·500) 잠깐 쉬었다가 다시, 그래도 안 되면 가벼운 모델로
-    const tries = [model, model, 'gemini-flash-lite-latest'];
-    let res;
-    for (let i = 0; i < tries.length; i++) {
-      res = await send(tries[i], true);
-      if (res.status === 400) res = await send(tries[i], false);
-      const note = res.ok ? '' : ' ' + (await res.clone().text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 200);
-      console.log(`[ai] model=${tries[i]} status=${res.status} ms=${Date.now() - started}${note}`);
-      if (res.status !== 503 && res.status !== 500) break;
-      if (i < tries.length - 1) await new Promise(r => setTimeout(r, 800));
+  const body = (fast) => JSON.stringify({
+    system_instruction: { parts: [{ text: system }] },
+    contents,
+    generationConfig: {
+      temperature: 0.7,
+      ...(json ? { responseMimeType: 'application/json' } : {}),
+      // 빠른 응답을 위해 생각 단계를 줄임 (Gemini 3 이상)
+      ...(fast ? { thinkingConfig: { thinkingLevel: 'low' } } : {}),
+    },
+  });
+  // 한 번 시도할 때마다 제한 시간을 따로 둠 (구글 쪽이 붐비면 응답이 멈추기도 해서)
+  async function attempt(m, ms) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms);
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`;
+    const opts = (fast) => ({ method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: body(fast), signal: ctrl.signal });
+    try {
+      let res = await fetch(url, opts(true));
+      if (res.status === 400) res = await fetch(url, opts(false));
+      const raw = await res.text();
+      return { status: res.status, raw };
+    } catch (e) {
+      return { status: e?.name === 'AbortError' ? 504 : 502, raw: String(e?.name || e) };
+    } finally {
+      clearTimeout(timer);
     }
-    if (res.status === 503 || res.status === 500) return { error: 'AI가 지금 붐비고 있어요. 잠시 후 다시 시도해 주세요.', status: 503 };
-    if (res.status === 429) return { error: '무료 사용량 한도에 도달했어요. 잠시 후 다시 시도해 주세요.', status: 429 };
-    if (res.status === 404) return { error: `AI 모델(${model})을 찾을 수 없어요. Vercel의 GEMINI_MODEL 값을 확인해 주세요.`, status: 502 };
-    if (res.status === 400 || res.status === 403) return { error: 'AI 연결 설정(API 키·모델)을 확인해 주세요.', status: 502 };
-    if (!res.ok) return { error: 'AI 연결에 실패했어요. 잠시 후 다시 시도해 주세요.', status: 502 };
-    const data = await res.json();
-    const text = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim();
-    if (!text) return { error: '결과가 비어 있어요. 다시 시도해 주세요.', status: 502 };
-    return { text };
-  } catch (e) {
-    console.log(`[ai] model=${model} failed: ${e?.name || e}`);
-    if (e?.name === 'AbortError') return { error: 'AI 응답이 늦어지고 있어요. 다시 시도해 주세요.', status: 504 };
-    return { error: 'AI 서비스에 연결하지 못했어요.', status: 502 };
-  } finally {
-    clearTimeout(timer);
   }
+  // 기본 모델 → 가벼운 모델 → 기본 모델 순서로, 붐비거나 늦으면 다음으로
+  const plan = [[model, 16000], ['gemini-flash-lite-latest', 18000], [model, 14000]];
+  const started = Date.now();
+  let r;
+  for (const [m, ms] of plan) {
+    r = await attempt(m, ms);
+    const ok = r.status >= 200 && r.status < 300;
+    console.log(`[ai] model=${m} status=${r.status} ms=${Date.now() - started}${ok ? '' : ' ' + r.raw.replace(/\s+/g, ' ').slice(0, 160)}`);
+    if (![500, 502, 503, 504].includes(r.status)) break;
+  }
+  const st = r.status;
+  if (st === 504) return { error: 'AI 응답이 늦어지고 있어요. 다시 시도해 주세요.', status: 504 };
+  if (st === 500 || st === 503) return { error: 'AI가 지금 붐비고 있어요. 잠시 후 다시 시도해 주세요.', status: 503 };
+  if (st === 429) return { error: '무료 사용량 한도에 도달했어요. 잠시 후 다시 시도해 주세요.', status: 429 };
+  if (st === 404) return { error: `AI 모델(${model})을 찾을 수 없어요. Vercel의 GEMINI_MODEL 값을 확인해 주세요.`, status: 502 };
+  if (st === 400 || st === 403) return { error: 'AI 연결 설정(API 키·모델)을 확인해 주세요.', status: 502 };
+  if (st < 200 || st >= 300) return { error: 'AI 서비스에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.', status: 502 };
+  let data;
+  try { data = JSON.parse(r.raw); } catch { return { error: '결과를 읽지 못했어요. 다시 시도해 주세요.', status: 502 }; }
+  const text = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim();
+  if (!text) return { error: '결과가 비어 있어요. 다시 시도해 주세요.', status: 502 };
+  return { text };
 }
 
 function parseJson(text) {
