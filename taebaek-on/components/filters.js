@@ -117,6 +117,8 @@ export function MapCard({ l, from = 'map' }) {
         <h3 className={s.mapPrice}>{priceText(l)}</h3>
         <p className={s.meta}>{metaText(l)}</p>
       </div>
+      {/* 지도에서도 바로 찜할 수 있게 (팀 피드백) */}
+      <LikeButton id={l.id} className={`${s.like} ${s.mapLike}`} />
     </Link>
   );
 }

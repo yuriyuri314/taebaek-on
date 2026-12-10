@@ -28,7 +28,7 @@ export default function NoticeDetail() {
             <p className={s.lead}>{n.lead}</p>
             <div className={s.paras}>{n.body.map((p, i) => <p key={i}>{p}</p>)}</div>
             <div className={s.summary}>
-              <h2>한눈에 보는 지원 내용</h2>
+              <h2>{n.summaryTitle || '한눈에 보는 지원 내용'}</h2>
               <ul>{n.summary.map(x => <li key={x}>{x}</li>)}</ul>
             </div>
           </>

@@ -31,7 +31,7 @@
 .slider::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--p500); border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,108,128,.35); }
 
 /* Map_Property Card 358x112 */
-.mapCard { display: flex; gap: 12px; height: 112px; padding: 12px; border-radius: 20px; background: #fff; border: 1px solid var(--g200); filter: drop-shadow(0 6px 4.5px rgba(32,41,44,.06)); transition: transform .12s; }
+.mapCard { position: relative; display: flex; gap: 12px; height: 112px; padding: 12px; border-radius: 20px; background: #fff; border: 1px solid var(--g200); filter: drop-shadow(0 6px 4.5px rgba(32,41,44,.06)); transition: transform .12s; }
 .mapCard:active { transform: scale(.98); }
 .mapThumb { width: 96px; height: 86px; border-radius: 16px; object-fit: cover; flex: none; }
 .mapInfo { flex: 1; min-width: 0; padding: 2px 0; }
@@ -66,3 +66,4 @@
 
 /* 내가 등록한 공간 표시 */
 .minePill { background: var(--g900); color: #fff; }
+.mapLike { top: auto; bottom: 12px; right: 10px; }

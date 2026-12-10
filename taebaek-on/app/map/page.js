@@ -10,7 +10,7 @@ import { Shell } from '@/components/shell';
 import { FilterBar, MapCard, EMPTY_FILTER } from '@/components/filters';
 import s from './map.module.css';
 
-const PEEK = 168; // 접힌 바텀시트 높이
+const PEEK = 78; // 접힌 바텀시트 높이: 손잡이와 제목만 보임 (팀 피드백)
 
 function MapInner() {
   const sp = useSearchParams();
@@ -40,7 +40,7 @@ function MapInner() {
   const drag = useRef(null);
   const [dragging, setDragging] = useState(false);
   useEffect(() => {
-    const calc = () => setMaxH(Math.max(PEEK + 80, window.innerHeight - 122 - 98 - 124));
+    const calc = () => setMaxH(Math.max(PEEK + 80, window.innerHeight - 58 - 98 - 124));
     calc();
     window.addEventListener('resize', calc);
     return () => window.removeEventListener('resize', calc);
@@ -67,7 +67,7 @@ function MapInner() {
   }
 
   return (
-    <Shell active="/map" className={s.page} style={{ height: '100dvh', overflow: 'hidden' }}>
+    <Shell header={false} active="/map" className={s.page} style={{ height: '100dvh', overflow: 'hidden' }}>
       <div className={s.mapArea} onPointerDown={() => setOpen(null)}>
         <div className={s.mapImg}>
           <img src="/img/map.png" alt="태백시 황지동 일대 지도 (시연용 이미지)" draggable={false} />
