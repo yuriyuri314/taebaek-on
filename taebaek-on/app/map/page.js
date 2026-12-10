@@ -39,12 +39,20 @@ function MapInner() {
   const [height, setHeight] = useState(PEEK);
   const drag = useRef(null);
   const [dragging, setDragging] = useState(false);
+  // 시트를 끝까지 올려도 검색·필터 영역(분야 안내 문구 포함) 아래에서 멈추게
+  const barRef = useRef(null);
   useEffect(() => {
-    const calc = () => setMaxH(Math.max(PEEK + 80, window.innerHeight - 58 - 98 - 124));
+    const calc = () => {
+      const barBottom = barRef.current ? barRef.current.getBoundingClientRect().bottom : 58 + 124;
+      setMaxH(Math.max(PEEK + 80, window.innerHeight - 98 - barBottom - 4));
+    };
     calc();
     window.addEventListener('resize', calc);
-    return () => window.removeEventListener('resize', calc);
+    const ro = typeof ResizeObserver !== 'undefined' && barRef.current ? new ResizeObserver(calc) : null;
+    if (ro) ro.observe(barRef.current);
+    return () => { window.removeEventListener('resize', calc); ro?.disconnect(); };
   }, []);
+  useEffect(() => { setHeight(h => (h > PEEK ? Math.min(h, maxH) : h)); }, [maxH]);
   const expanded = height > PEEK + 20;
   function onDown(e) {
     drag.current = { y: e.clientY, h: height, moved: false };
@@ -86,7 +94,7 @@ function MapInner() {
         </div>
       </div>
 
-      <div className={s.barWrap}>
+      <div className={s.barWrap} ref={barRef}>
         <FilterBar query={query} setQuery={setQuery} filter={filter} setFilter={setFilter} open={open} setOpen={setOpen} />
         {cat && CATEGORY_FILTERS[cat] && <p className={s.catNote}>‘{cat}’ 분야에 맞춘 면적·층수 조건이 적용됐어요</p>}
       </div>
