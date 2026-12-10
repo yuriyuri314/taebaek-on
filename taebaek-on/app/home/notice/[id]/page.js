@@ -4,13 +4,19 @@ import { useParams } from 'next/navigation';
 import { X } from 'lucide-react';
 import { NOTICES } from '@/lib/content';
 import { Shell, useBack } from '@/components/shell';
+import { NotFound } from '@/components/notfound';
 import s from '../../detail.module.css';
 
 // Figma: 메인_공고상세 (363:356) — X 버튼이 뒤로가기
 export default function NoticeDetail() {
   const { id } = useParams();
   const back = useBack('/home');
-  const n = NOTICES.find(x => x.id === id) || NOTICES[1];
+  const n = NOTICES.find(x => x.id === id);
+  if (!n) return (
+    <Shell active="none">
+      <NotFound title="공고를 찾을 수 없어요" sub="마감되었거나 주소가 잘못된 공고예요." />
+    </Shell>
+  );
   return (
     <Shell header={false} active="none">
       <div className={s.hero}>

@@ -4,13 +4,19 @@ import { useParams } from 'next/navigation';
 import { X } from 'lucide-react';
 import { NEWS } from '@/lib/content';
 import { Shell, useBack } from '@/components/shell';
+import { NotFound } from '@/components/notfound';
 import s from '../../detail.module.css';
 
 // Figma: 메인_우리동네상세 (363:400)
 export default function NewsDetail() {
   const { id } = useParams();
   const back = useBack('/home');
-  const n = NEWS.find(x => x.id === id) || NEWS[1];
+  const n = NEWS.find(x => x.id === id);
+  if (!n) return (
+    <Shell active="none">
+      <NotFound title="소식을 찾을 수 없어요" sub="지난 소식이거나 주소가 잘못됐어요." />
+    </Shell>
+  );
   return (
     <Shell header={false} active="none">
       <div className={s.newsHero}>
