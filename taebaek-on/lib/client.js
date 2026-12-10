@@ -117,13 +117,19 @@ export function thumbFromDataUrl(dataUrl, maxSize = 480) {
 
 // ---------- AI 서버 호출 ----------
 export async function callAI(payload) {
+  const send = () => fetch('/api/ai', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
   let res;
   try {
-    res = await fetch('/api/ai', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
+    res = await send();
+    // 구글 AI가 잠깐 붐빌 때(503)는 잠시 후 한 번 더 자동으로 시도
+    if (res.status === 503) {
+      await new Promise(r => setTimeout(r, 1500));
+      res = await send();
+    }
   } catch {
     throw new Error('네트워크 연결을 확인해 주세요.');
   }

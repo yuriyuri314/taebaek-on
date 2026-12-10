@@ -129,15 +129,17 @@ async function callGemini({ system, contents, json }) {
       clearTimeout(timer);
     }
   }
-  // 기본 모델 → 가벼운 모델 → 기본 모델 순서로, 붐비거나 늦으면 다음으로
-  const plan = [[model, 16000], ['gemini-flash-lite-latest', 18000], [model, 14000]];
+  // 기본 모델 → 가벼운 모델 → 다른 세대 모델 → 기본 모델 순서로, 붐비거나 늦으면 다음으로
+  // (구글 쪽 모델별로 혼잡도가 달라서, 한 모델이 막혀도 다른 모델이 답하는 경우가 많음)
+  const plan = [[model, 14000], ['gemini-flash-lite-latest', 13000], ['gemini-2.5-flash', 12000], [model, 10000]];
   const started = Date.now();
   let r;
   for (const [m, ms] of plan) {
     r = await attempt(m, ms);
     const ok = r.status >= 200 && r.status < 300;
     console.log(`[ai] model=${m} status=${r.status} ms=${Date.now() - started}${ok ? '' : ' ' + r.raw.replace(/\s+/g, ' ').slice(0, 160)}`);
-    if (![500, 502, 503, 504].includes(r.status)) break;
+    // 404(그 모델이 없음)·429(그 모델 사용량 초과)도 다음 모델로 넘김
+    if (![404, 429, 500, 502, 503, 504].includes(r.status)) break;
   }
   const st = r.status;
   if (st === 504) return { error: 'AI 응답이 늦어지고 있어요. 다시 시도해 주세요.', status: 504 };

@@ -47,7 +47,7 @@ function DoneInner() {
       <div className={s.wrap}>
         <span className={s.check}><Check size={30} strokeWidth={2.6} /></span>
         <h1 className={s.title}>공간 등록 완료!</h1>
-        <p className={s.sub}>AI가 등록한 공간의 위치를 지도에서 찾았어요</p>
+        <p className={s.sub}>등록한 공간의 위치를 지도에 표시했어요</p>
 
         <div className={s.map}>
           <img src="/img/map.png" alt="등록한 공간 위치 지도 (시연용 이미지)" style={{ transform: `translate(${-ox}px, ${-oy}px)` }} />
