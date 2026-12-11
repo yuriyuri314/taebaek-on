@@ -101,7 +101,7 @@ function MarketForm({ initial }) {
       <section className={s.secPad}>
         <StepTitle n={2}>지도에서 선택해 볼까요?</StepTitle>
         <div className={s.mapBox}>
-          <img src="/img/map-small.png" alt="태백시 황지동 상권 지도 (시연용 이미지)" />
+          <img src="/img/map-small.jpg" alt="태백시 황지동 상권 지도 (시연용 이미지)" />
           <button className={s.mapPin} onClick={() => setDong('황지동')} aria-label="황지동을 분석 위치로 선택">
             <span className={s.mapPinDot}><MapPin size={20} fill="#fff" strokeWidth={1.5} /></span>
             <span className={s.mapPinLabel}>{dong.trim() ? `${dong.trim()} 분석` : '분석 위치'}</span>

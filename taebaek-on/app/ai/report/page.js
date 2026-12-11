@@ -81,7 +81,7 @@ export default function Report() {
           <div className="carousel" ref={carousel} style={{ paddingTop: 16, paddingLeft: 16 }}>
             {spaces.map(l => (
               <Link key={l.id} href={`/listing/${l.id}?from=list`} className={s.space}>
-                <img src={`/img/${l.thumb || l.img}.png`} alt="" />
+                <img src={`/img/${l.thumb || l.img}.jpg`} alt="" />
                 <div><h3>{l.place} {l.floor <= 0 ? '지하' : `${l.floor}층`} {l.use === '업무시설' ? '사무실' : '점포'}</h3><p>{priceText(l)}</p></div>
               </Link>
             ))}

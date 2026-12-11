@@ -25,7 +25,7 @@ function Bubble({ m }) {
           const l = LISTINGS.find(x => x.id === id);
           return l && (
             <Link key={id} href={`/listing/${id}?from=list`} className={s.card}>
-              <img src={`/img/${l.thumb || l.img}.png`} alt="" />
+              <img src={`/img/${l.thumb || l.img}.jpg`} alt="" />
               <span><b>{priceText(l)}</b><small>{l.dong} · {l.use} · 시연용</small></span>
             </Link>
           );

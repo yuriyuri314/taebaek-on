@@ -50,7 +50,7 @@ function DoneInner() {
         <p className={s.sub}>등록한 공간의 위치를 지도에 표시했어요</p>
 
         <div className={s.map}>
-          <img src="/img/map.png" alt="등록한 공간 위치 지도 (시연용 이미지)" style={{ transform: `translate(${-ox}px, ${-oy}px)` }} />
+          <img src="/img/map.jpg" alt="등록한 공간 위치 지도 (시연용 이미지)" style={{ transform: `translate(${-ox}px, ${-oy}px)` }} />
           <span className={s.pin} style={{ left: l.pin[0] - ox, top: l.pin[1] - oy }}>
             <span className={s.pinDot} />내 공간
           </span>

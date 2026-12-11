@@ -91,7 +91,7 @@ function DetailInner() {
         <section className={s.sec} style={{ paddingTop: 16, paddingBottom: 16 }}>
           <h2 className={s.h2}>위치</h2>
           <div className={s.map}>
-            <img src="/img/map-small.png" alt="매물 위치 지도 (시연용 이미지)" />
+            <img src="/img/map-small.jpg" alt="매물 위치 지도 (시연용 이미지)" />
             <span className={s.mapPin}><MapPin size={20} fill="#fff" strokeWidth={1.5} /></span>
           </div>
           <p className={s.mapAddr}>{l.addr}{l.mine ? '' : ' · 상세 위치는 문의 시 안내'}</p>

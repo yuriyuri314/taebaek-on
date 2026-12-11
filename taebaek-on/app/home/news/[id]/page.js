@@ -20,7 +20,7 @@ export default function NewsDetail() {
   return (
     <Shell header={false} active="none">
       <div className={s.newsHero}>
-        <img src={`/img/${n.img}.png`} alt="" />
+        <img src={`/img/${n.img}.jpg`} alt="" />
         <span className={s.newsShade} />
         <button className={s.close} onClick={back} aria-label="소식 상세 닫기"><X size={20} /></button>
         <div className={s.newsHeroText}>

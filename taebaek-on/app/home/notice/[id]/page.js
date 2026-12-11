@@ -20,7 +20,7 @@ export default function NoticeDetail() {
   return (
     <Shell header={false} active="none">
       <div className={s.hero}>
-        <img src={`/img/${n.hero || n.img}.png`} alt="" />
+        <img src={`/img/${n.hero || n.img}.jpg`} alt="" />
         <span className={s.heroShade} />
         <button className={s.close} onClick={back} aria-label="공고 상세 닫기"><X size={20} /></button>
       </div>

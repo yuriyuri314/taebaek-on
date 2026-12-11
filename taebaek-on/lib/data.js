@@ -114,7 +114,7 @@ export const MARKET = {
 export function imgOf(l, thumb = false) {
   if (!l) return '';
   if (l.photos?.length) return thumb ? (l.thumbUrl || l.photos[0]) : l.photos[0];
-  return `/img/${thumb ? (l.thumb || l.img) : l.img}.png`;
+  return `/img/${thumb ? (l.thumb || l.img) : l.img}.jpg`;
 }
 
 // 동별 지도 핀 위치 (지도 이미지 390x730 기준)

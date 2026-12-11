@@ -31,7 +31,7 @@ export default function Home() {
           <div className={s.grid}>
             {CATEGORIES.map(c => (
               <Link key={c.name} href={`/map?cat=${encodeURIComponent(c.name)}`} className={s.cat}>
-                <span className={s.catImg}><img src={`/img/cat-${c.img}.png`} alt="" /></span>
+                <span className={s.catImg}><img src={`/img/cat-${c.img}.jpg`} alt="" /></span>
                 <span className={s.catLabel}>{c.name}</span>
               </Link>
             ))}
@@ -53,7 +53,7 @@ export default function Home() {
                   <span className={s.tag} style={{ background: n.tagColor }}>{n.tag}</span>
                   <h3 className={s.noticeTitle} style={{ fontSize: n.titleSize }}>{n.title}</h3>
                 </div>
-                <img className={s.noticeImg} src={`/img/${n.img}.png`} alt="" />
+                <img className={s.noticeImg} src={`/img/${n.img}.jpg`} alt="" />
               </div>
               <div className={s.noticeMeta}>
                 <span><Calendar size={14} />{n.date}</span>
@@ -73,7 +73,7 @@ export default function Home() {
         <div className="carousel" ref={newsRef} style={{ paddingTop: 16 }}>
           {NEWS.map(n => (
             <Link key={n.id} href={`/home/news/${n.id}`} className={s.news}>
-              <img src={`/img/${n.img}.png`} alt="" />
+              <img src={`/img/${n.img}.jpg`} alt="" />
               <span className={s.newsShade} />
               <div className={s.newsBody}>
                 <span className={s.newsTag}>{n.tag}</span>

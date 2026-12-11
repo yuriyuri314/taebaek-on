@@ -78,7 +78,7 @@ function MapInner() {
     <Shell header={false} active="/map" className={s.page} style={{ height: '100dvh', overflow: 'hidden' }}>
       <div className={s.mapArea} onPointerDown={() => setOpen(null)}>
         <div className={s.mapImg}>
-          <img src="/img/map.png" alt="태백시 황지동 일대 지도 (시연용 이미지)" draggable={false} />
+          <img src="/img/map.jpg" alt="태백시 황지동 일대 지도 (시연용 이미지)" draggable={false} />
           {pins.map(([k, ls]) => (
             <button
               key={k}
