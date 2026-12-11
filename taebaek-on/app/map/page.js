@@ -10,7 +10,7 @@ import { Shell } from '@/components/shell';
 import { FilterBar, MapCard, EMPTY_FILTER } from '@/components/filters';
 import s from './map.module.css';
 
-const PEEK = 78; // 접힌 바텀시트 높이: 손잡이와 제목만 보임 (팀 피드백)
+const PEEK = 32; // 접힌 바텀시트 높이: 손잡이 줄만 보임 (팀 피드백 — 형광펜 표시 영역)
 
 function MapInner() {
   const sp = useSearchParams();
