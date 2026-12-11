@@ -133,7 +133,7 @@ export default function RegisterPage() {
     <Shell active="none" className={s.page}>
       {top}
       <div className={s.col}>
-        <Hero badge="SPACE REGISTER" BadgeIcon={Building2} title={'비어 있는 공간을\n등록해 볼까요?'} sub="청년 창업가에게 공간을 연결해 드려요." mascot="/img/mascot-point.png" />
+        <Hero badge="SPACE REGISTER" BadgeIcon={Building2} title={'비어 있는 공간을\n등록해 볼까요?'} sub="청년 창업가에게 공간을 연결해 드려요." mascot="/img/mascot-point-hero.png" />
 
         <section className={s.sec}>
           <StepTitle n={1}>공간 사진을 올려 주세요</StepTitle>

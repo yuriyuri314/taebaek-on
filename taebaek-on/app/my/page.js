@@ -18,7 +18,7 @@ export default function My() {
     <Shell active="/my" className="gray">
       <div className={s.stack}>
         <div className={s.profile}>
-          <span className={s.avatar}><img src="/img/mascot-idea.png" alt="태백이 프로필" /></span>
+          <span className={s.avatar}><img src="/img/mascot-profile.png" alt="태백이 프로필" /></span>
           <div>
             <p className={s.kicker}>태백에서 시작하는</p>
             <h1 className={s.name}>태백청년님</h1>
@@ -38,7 +38,7 @@ export default function My() {
         <div className={s.bannerWrap}>
           <Link href="/ai" className={s.banner}>
             <span className={s.glow} />
-            <img className={s.mascot} src="/img/mascot-idea.png" alt="" />
+            <img className={s.mascot} src="/img/mascot-my.png" alt="" />
             <span className={s.go}><ArrowUpRight size={16} /></span>
             <div className={s.bText}>
               <span className={s.bKicker}><Sparkles size={14} />AI 창업 길잡이</span>
