@@ -39,6 +39,11 @@ export default function VisitPage() {
   const [l, setL] = useState(() => getListing(id) || undefined);
   useEffect(() => { if (!l) setL(findListing(id) || null); }, [id, l]);
   const days = useMemo(nextDays, []);
+  useEffect(() => {
+    const onKey = e => { if (e.key === 'Escape') setAsk(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const [kind, setKind] = useState('방문 상담');
   const [day, setDay] = useState('');
@@ -141,7 +146,7 @@ export default function VisitPage() {
             <p>신청 내용은 이 기기의 ‘마이 &gt; 신청·연락 내역’에만 저장되고, {agent.name}에 <b>실제로 전달되지 않아요.</b></p>
             <p className={s.dialogSub}>실제 서비스에서는 담당 부동산에 신청이 전달되고, 확인 후 연락을 받게 돼요.</p>
             <div className={s.dialogBtns}>
-              <button className={s.dBtnLine} onClick={() => setAsk(false)}>취소</button>
+              <button className={s.dBtnLine} onClick={() => setAsk(false)} autoFocus>취소</button>
               <button className={s.dBtnDark} onClick={submit}>시연용으로 신청</button>
             </div>
           </div>

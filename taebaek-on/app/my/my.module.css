@@ -56,3 +56,5 @@
 .info svg { flex: none; margin-top: 2px; }
 .info p { font-size: 12px; line-height: 19px; }
 .info b { color: var(--g700); }
+
+.listNote { font-size: 11px; line-height: 17px; color: var(--g500); padding: 0 4px; }

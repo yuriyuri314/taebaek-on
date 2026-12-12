@@ -26,6 +26,10 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="ko">
+      <head>
+        {/* Pretendard 글꼴을 앱 안에 넣어 둠 (외부 CDN이 느려도 같은 모습) */}
+        <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css" />
+      </head>
       <body>{children}</body>
     </html>
   );

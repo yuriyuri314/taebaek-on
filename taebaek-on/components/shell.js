@@ -75,9 +75,17 @@ export function Shell({ children, header = true, active, className = '', top = n
 }
 
 export function ChatbotFab({ bubble = true }) {
+  // 말풍선은 처음에만 보이고, 화면을 내리면 접혀서 입력칸·버튼을 가리지 않음
+  const [folded, setFolded] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setFolded(window.scrollY > 60);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   return (
     <Link href="/ai/chat" className="chatbot-fab" aria-label="태백이 AI에게 물어보기">
-      {bubble && <span className="bubble">궁금한 건 태백이에게 물어보세요</span>}
+      {bubble && <span className={`bubble ${folded ? 'folded' : ''}`}>궁금한 건 태백이에게 물어보세요</span>}
       <span className="avatar"><img src="/img/mascot-chat.png" alt="" /></span>
     </Link>
   );
@@ -94,7 +102,7 @@ export function useToast() {
   if (!msg) return [null, setMsg];
   if (typeof msg === 'string') return [<div className="toast" role="status">{msg}</div>, setMsg];
   return [
-    <div className="toast toast-action" role="status">
+    <div className="toast toast-action" role="status" aria-live="polite">
       <span>{msg.text}</span>
       {msg.href && <Link href={msg.href} className="toast-link">{msg.label || '보기'}</Link>}
     </div>,

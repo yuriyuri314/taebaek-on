@@ -60,7 +60,7 @@ export default function Report() {
     setSaving(true);
     saveReport({ key: `plan-${data.at || r.title}`, type: 'plan', title: r.title, sub: (data.conditions.categories || []).join('·') || '창업 리포트', at: Date.now(), data });
     try {
-      await downloadReportPdf(reportRef.current, `태백on_창업리포트_${r.title}.pdf`);
+      await downloadReportPdf(reportRef.current, `태백on_창업리포트_${r.title}.pdf`, `창업 리포트 · ${r.title}`);
       show({ text: '저장했어요 · PDF도 내려받았어요', href: '/my/reports', label: '보기' });
     } catch (e) {
       show({ text: e.code === 'KAKAO' ? '앱에 저장했어요 · PDF는 다른 브라우저에서' : '앱에 저장했어요 · PDF는 실패했어요', href: '/my/reports', label: '보기' });

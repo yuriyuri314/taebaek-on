@@ -19,7 +19,7 @@ export default function SavedReports() {
 
   function open(r) {
     if (r.type === 'plan') { session.set('planResult', r.data); router.push('/ai/report'); }
-    else router.push(`/ai/market?dong=${encodeURIComponent(r.dong)}`);
+    else router.push(`/ai/market?dong=${encodeURIComponent(r.dong)}&saved=${encodeURIComponent(r.key)}`);
   }
   function del(key) { removeReport(key); setList(savedReports()); }
 

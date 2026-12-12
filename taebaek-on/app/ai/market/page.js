@@ -4,7 +4,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Sparkles, User, Car, Building2, Wallet, Check, RotateCcw } from 'lucide-react';
 import { marketFor } from '@/lib/market';
-import { callAI, saveReport } from '@/lib/client';
+import { callAI, saveReport, savedReports } from '@/lib/client';
 import { downloadReportPdf } from '@/lib/pdf';
 import { Shell, useToast } from '@/components/shell';
 import { AiTabs, aiStyles as a } from '@/components/ai';
@@ -15,9 +15,12 @@ const AGES = ['20대', '30대', '40대', '50대+'];
 
 function MarketInner() {
   const router = useRouter();
-  const dong = useSearchParams().get('dong') || '황지동';
+  const params = useSearchParams();
+  const dong = params.get('dong') || '황지동';
+  const savedKey = params.get('saved');
   const m = marketFor(dong);
   const [summary, setSummary] = useState(m.summary);
+  const [summaryLoading, setSummaryLoading] = useState(true);
   const [saved, setSaved] = useState(false);
   const [toast, show] = useToast();
   // 저장하기 = 앱 안(마이 > 저장한 리포트)에 저장 + PDF로 폰에 내려받기
@@ -25,9 +28,9 @@ function MarketInner() {
   const [saving, setSaving] = useState(false);
   async function save() {
     setSaving(true);
-    saveReport({ key: `market-${m.dong}`, type: 'market', title: `${m.dong} 상권 리포트`, sub: '상권 분석', dong: m.dong, at: Date.now() });
+    saveReport({ key: `market-${m.dong}`, type: 'market', title: `${m.dong} 상권 리포트`, sub: '상권 분석', dong: m.dong, summary, at: Date.now() });
     try {
-      await downloadReportPdf(reportRef.current, `태백on_상권리포트_${m.dong}.pdf`);
+      await downloadReportPdf(reportRef.current, `태백on_상권리포트_${m.dong}.pdf`, `상권 리포트 · 태백시 ${m.dong}`);
       show({ text: '저장했어요 · PDF도 내려받았어요', href: '/my/reports', label: '보기' });
     } catch (e) {
       show({ text: e.code === 'KAKAO' ? '앱에 저장했어요 · PDF는 다른 브라우저에서' : '앱에 저장했어요 · PDF는 실패했어요', href: '/my/reports', label: '보기' });
@@ -37,12 +40,16 @@ function MarketInner() {
 
   useEffect(() => {
     let alive = true;
-    setSummary(m.summary);
+    // 저장한 리포트에서 열면 저장할 때의 요약을 그대로 보여줌
+    const kept = savedKey && savedReports().find(r => r.key === savedKey && r.summary);
+    if (kept) { setSummary(kept.summary); setSummaryLoading(false); return; }
+    setSummary(m.summary); setSummaryLoading(true);
     callAI({ task: 'market', dong: m.dong, fallback: m.summary, stats: { 유동인구: m.people, 교통량: m.traffic, 거래량: m.deals, 평균임대료: m.rent, 외지방문객비율: m.outsider, 업종: m.biz } })
       .then(r => { if (alive && r.summary) setSummary(r.summary); })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => { if (alive) setSummaryLoading(false); });
     return () => { alive = false; };
-  }, [m.dong]);
+  }, [m.dong, savedKey]);
 
   const maxBiz = Math.max(...m.biz.map(b => b.n));
   const second = m.ages[0];
@@ -57,8 +64,10 @@ function MarketInner() {
           <h1 className={s.title}>태백시 {m.dong}</h1>
           <p className={s.meta}>반경 500m · 기준 2026.04 · 출처 공공데이터 (시연용 값)</p>
           <div className={s.ai}>
-            <span><Sparkles size={14} />AI 한 줄 요약</span>
-            <p>{summary}</p>
+            <span><Sparkles size={14} />AI 한 줄 요약{summaryLoading && <em className={s.aiWait}>분석 중<i /><i /><i /></em>}</span>
+            {summaryLoading
+              ? <p className={s.aiSkel} aria-label="AI가 요약을 만드는 중"><b /><b /></p>
+              : <p key={summary} className="fade-in">{summary}</p>}
           </div>
           <img className={s.mascot} src="/img/mascot-point.png" alt="" />
         </article>

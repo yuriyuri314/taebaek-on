@@ -33,6 +33,12 @@ function ContactBtn({ kind, phone, l, owner, className, onMissing, onAsk, childr
 }
 
 function ContactConfirm({ ask, agent, l, onClose }) {
+  useEffect(() => {
+    if (!ask) return;
+    const onKey = e => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [ask, onClose]);
   if (!ask) return null;
   const what = ask.kind === 'tel' ? '전화' : '문자';
   return (
@@ -41,8 +47,8 @@ function ContactConfirm({ ask, agent, l, onClose }) {
         <h3 id="cc-title">{agent.name}에 {what}할까요?</h3>
         <p>이 매물은 발표 시연용 가상 매물이에요.<br />연결하면 실제 지역 부동산({ask.phone})으로 {what}가 가요.</p>
         <div className={s.dialogBtns}>
-          <button className={s.btnLine} onClick={onClose}>취소</button>
-          <a className={s.btnDark} href={ask.href} onClick={() => { addContact({ kind: ask.kind, listingId: l.id, title: `${l.dong} ${l.sub} · ${priceText(l)}`, agent: agent.name, at: Date.now() }); onClose(); }}>{what} 연결하기</a>
+          <button className={s.btnLine} onClick={onClose} autoFocus>취소</button>
+          <a className={s.btnDark} href={ask.href} onClick={() => { addContact({ kind: ask.kind, listingId: l.id, title: `${l.dong} ${l.sub}`, price: priceText(l), agent: agent.name, at: Date.now() }); onClose(); }}>{what} 연결하기</a>
         </div>
       </div>
     </div>

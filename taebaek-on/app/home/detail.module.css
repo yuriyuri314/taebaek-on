@@ -29,4 +29,6 @@
 .newsFoot { padding: 22px 0; font-size: 10px; color: var(--g500); }
 
 /* Figma 텍스트 상자처럼 글자 단위로 줄바꿈 */
-.title, .lead, .paras p, .newsHeroText h1, .newsParas p, .disclaimer { word-break: break-all; }
+.lead, .paras p, .newsParas p, .disclaimer { word-break: break-all; }
+/* 제목은 단어 중간에서 줄바꿈되지 않게 */
+.title, .newsHeroText h1 { word-break: keep-all; }

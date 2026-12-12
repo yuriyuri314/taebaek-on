@@ -43,3 +43,14 @@
 .track { height: 10px; border-radius: 999px; background: var(--g100); overflow: hidden; }
 .fill { height: 10px; border-radius: 999px; background: var(--p600); transform-origin: left; animation: grow .8s cubic-bezier(.2,.8,.2,1); }
 @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* AI 요약 불러오는 중 */
+.aiWait { margin-left: auto; font-style: normal; font-weight: 600; color: var(--p600); display: inline-flex; align-items: center; gap: 2px; }
+.aiWait i { width: 3px; height: 3px; border-radius: 50%; background: currentColor; animation: dot 1s infinite ease-in-out; }
+.aiWait i:nth-child(2) { animation-delay: .15s; }
+.aiWait i:nth-child(3) { animation-delay: .3s; }
+@keyframes dot { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+.aiSkel { display: flex; flex-direction: column; gap: 8px; padding-top: 12px !important; }
+.aiSkel b { display: block; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--g100) 0%, var(--g200) 50%, var(--g100) 100%); background-size: 200% 100%; animation: skel 1.2s infinite linear; }
+.aiSkel b:last-child { width: 62%; }
+@keyframes skel { from { background-position: 200% 0; } to { background-position: -200% 0; } }
