@@ -13,7 +13,7 @@ export default function My() {
     { label: '최근 본 공간', Icon: Clock, href: '/my/likes?tab=recent' },
     { label: '저장한 리포트', Icon: FileText, href: '/my/reports' },
     { label: '신청·연락 내역', Icon: CalendarCheck, href: '/my/visits' },
-    { label: '설정', Icon: Settings, onClick: () => show('설정은 준비 중이에요') },
+    { label: '설정', Icon: Settings, href: '/my/settings' },
     { label: '빈 공간 등록하기', Icon: Building2, href: '/register' },
   ];
   return (

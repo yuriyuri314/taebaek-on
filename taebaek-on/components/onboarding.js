@@ -9,7 +9,7 @@ import s from './onboarding.module.css';
 const SLIDES = [
   { Icon: Map, eyebrow: '빈 공간 찾기', title: '태백의 빈 공간을\n한눈에 찾아요', sub: '지도와 리스트에서 창업하기 좋은\n빈 점포·사무실을 둘러보세요.', img: '/img/mascot-look.png' },
   { Icon: Sparkles, eyebrow: 'AI 창업 설계', title: 'AI가 창업을\n함께 설계해요', sub: '관심 분야와 예산만 고르면\n맞춤 창업 리포트와 상권 분석을 받아요.', img: '/img/mascot-happy.png' },
-  { Icon: Phone, eyebrow: '바로 연결', title: '마음에 드는 공간,\n바로 연락해요', sub: '찜해 두고 비교한 뒤\n부동산·건물주에게 전화나 문자로 문의하세요.', img: '/img/mascot-idea.png' },
+  { Icon: Phone, eyebrow: '바로 연결', title: '마음에 드는 공간,\n바로 연락해요', sub: '찜해 두고 비교한 뒤\n부동산에 전화·문자로 문의하거나\n상담·방문을 신청하세요.', img: '/img/mascot-idea.png' },
 ];
 const KEY = 'onboarded';
 
