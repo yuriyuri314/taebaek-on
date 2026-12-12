@@ -1,0 +1,22 @@
+.wrap { position: fixed; inset: 0; z-index: 200; margin: 0 auto; max-width: 390px; background: #fff; display: flex; flex-direction: column; animation: fadeIn .25s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.top { flex: none; display: flex; align-items: center; justify-content: space-between; padding: calc(env(safe-area-inset-top, 0px) + 20px) 20px 8px; height: 76px; }
+.logo { height: 28px; width: auto; }
+.skip { padding: 8px 4px; font-size: 14px; font-weight: 600; color: var(--g500); }
+
+.track { flex: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.track::-webkit-scrollbar { display: none; }
+.slide { flex: 0 0 100%; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 32px 12px; }
+.art { position: relative; width: 236px; height: 236px; display: grid; place-items: center; margin-bottom: 28px; }
+.circle { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 50% 45%, var(--p100) 0%, #e9f8fb 55%, #fff 72%); }
+.art img { position: relative; width: 196px; height: 210px; object-fit: contain; }
+.eyebrow { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 999px; background: var(--p100); color: var(--p700); font-size: 12px; font-weight: 700; }
+.title { padding-top: 14px; font-size: 25px; line-height: 34px; font-weight: 700; letter-spacing: -0.9px; color: var(--g900); white-space: pre-line; }
+.sub { padding-top: 10px; font-size: 14px; line-height: 22px; color: var(--g700); white-space: pre-line; }
+
+.bottom { flex: none; padding: 8px 20px calc(env(safe-area-inset-bottom, 0px) + 28px); display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.dots { display: flex; gap: 8px; }
+.dot { width: 8px; height: 8px; border-radius: 999px; background: var(--g200); transition: width .2s, background .2s; }
+.dotOn { width: 22px; background: var(--p500); }
+.cta { width: 100%; height: 56px; border-radius: 17px; background: var(--p600); color: #fff; font-size: 16px; font-weight: 700; transition: background .15s, transform .1s; }
+.cta:active { background: var(--p700); transform: scale(.98); }

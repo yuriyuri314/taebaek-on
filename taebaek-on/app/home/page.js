@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Sparkles, Calendar, MapPin } from 'lucide-react';
 import { CATEGORIES, NOTICES, NEWS } from '@/lib/content';
 import { Shell, useDragScroll } from '@/components/shell';
+import { Onboarding } from '@/components/onboarding';
 import s from './home.module.css';
 
 // Figma: 메인 (363:567)
@@ -12,6 +13,7 @@ export default function Home() {
   const newsRef = useDragScroll(1);
   return (
     <Shell active="/home">
+      <Onboarding />
       <div className={s.wrap}>
         {/* 배너: 탭하면 AI 페이지 */}
         <Link href="/ai" className={s.banner}>

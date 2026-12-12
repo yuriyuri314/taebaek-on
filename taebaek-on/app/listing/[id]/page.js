@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { X, MapPin, Snowflake, CookingPot, Bath, Car, PanelTop, Store, TrainFront, ShieldCheck, Landmark, ChartColumn, ChevronRight, Building2, User, Phone, MessageSquare, Sparkles, Trash2 } from 'lucide-react';
 import { getListing, priceText, metaText, pyeong, floorLabel, imgOf } from '@/lib/data';
+import { CONTACT } from '@/lib/content';
 import { addRecent, findListing, removeMyListing } from '@/lib/client';
 import { Shell, useBack, useToast } from '@/components/shell';
 import s from './detail.module.css';
@@ -16,6 +17,15 @@ const OPTIONS = [
   { name: '주차', Icon: Car },
   { name: '간판', Icon: PanelTop },
 ];
+
+// 누르면 폰의 전화앱(tel:) 또는 문자앱(sms:)으로 이동. 문자에는 매물 정보를 미리 적어 둠
+function ContactBtn({ kind, phone, l, className, onMissing, children }) {
+  const num = (phone || '').replace(/[^0-9+]/g, '');
+  if (!num) return <button className={className} onClick={onMissing}>{children}</button>;
+  const body = encodeURIComponent(`[태백 on] 매물번호 ${l.id} (${priceText(l)}, ${l.dong}) 문의드립니다.`);
+  const href = kind === 'tel' ? `tel:${num}` : `sms:${num}?&body=${body}`;
+  return <a className={className} href={href}>{children}</a>;
+}
 
 function DetailInner() {
   const { id } = useParams();
@@ -41,7 +51,7 @@ function DetailInner() {
     { name: '황지지구대', Icon: ShieldCheck, min: Math.max(2, walkBase - 1) },
     { name: '황지연못', Icon: Landmark, min: walkBase + 2 },
   ];
-  const demo = msg => show(`시연용 매물이라 ${msg}는 연결되지 않아요`);
+  const demo = msg => show(`연결할 번호가 아직 등록되지 않아 ${msg}를 걸 수 없어요`);
 
   return (
     <Shell active={from} className="gray">
@@ -134,8 +144,8 @@ function DetailInner() {
             <div><h3>탄탄대로 공인중개사사무소</h3><p>대표 김태백 · 등록번호 42190-2026-0012<br />태백시 황지로 102</p></div>
           </div>
           <div className={s.btns}>
-            <button className={s.btnLine} onClick={() => demo('전화')}><Phone size={16} />부동산 전화</button>
-            <button className={s.btnDark} onClick={() => demo('문자')}><MessageSquare size={16} />부동산 문자</button>
+            <ContactBtn kind="tel" phone={CONTACT.agentPhone} l={l} className={s.btnLine} onMissing={() => demo('전화')}><Phone size={16} />부동산 전화</ContactBtn>
+            <ContactBtn kind="sms" phone={CONTACT.agentPhone} l={l} className={s.btnDark} onMissing={() => demo('문자')}><MessageSquare size={16} />부동산 문자</ContactBtn>
           </div>
         </section>
 
@@ -146,8 +156,8 @@ function DetailInner() {
             <div><h3>{l.dong} 건물주</h3><p>본인 인증 완료 · 응답이 빨라요<br />연락 가능 시간 09:00~19:00</p></div>
           </div>
           <div className={s.btns}>
-            <button className={s.btnLine} onClick={() => demo('전화')}><Phone size={16} />건물주 전화</button>
-            <button className={s.btnDark} onClick={() => demo('문자')}><MessageSquare size={16} />건물주 문자</button>
+            <ContactBtn kind="tel" phone={CONTACT.ownerPhone} l={l} className={s.btnLine} onMissing={() => demo('전화')}><Phone size={16} />건물주 전화</ContactBtn>
+            <ContactBtn kind="sms" phone={CONTACT.ownerPhone} l={l} className={s.btnDark} onMissing={() => demo('문자')}><MessageSquare size={16} />건물주 문자</ContactBtn>
           </div>
         </section>
           </>

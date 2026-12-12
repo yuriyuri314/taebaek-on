@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Target, Wallet, TrendingUp, ChartColumn, Lightbulb, ClipboardList, Check, RotateCcw } from 'lucide-react';
+import { Target, Wallet, TrendingUp, ChartColumn, Lightbulb, ClipboardList, Check, RotateCcw, MapPin, ChevronRight } from 'lucide-react';
 import { LISTINGS, priceText } from '@/lib/data';
 import { NOTICES } from '@/lib/content';
-import { callAI, local, session } from '@/lib/client';
+import { callAI, session } from '@/lib/client';
+import { downloadReportPdf } from '@/lib/pdf';
 import { Shell, useDragScroll, useToast } from '@/components/shell';
 import { AiTabs, aiStyles as a } from '@/components/ai';
 import s from './report.module.css';
@@ -22,6 +23,8 @@ export default function Report() {
   const [toast, show] = useToast();
   const [data, setData] = useState(undefined);
   const carousel = useDragScroll(1, data ? 'ready' : null);
+  const reportRef = useRef(null);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => setData(session.get('planResult', null)), []);
 
@@ -37,6 +40,9 @@ export default function Report() {
   const matched = LISTINGS.filter(l => uses.includes(l.use));
   const spaces = [...matched, ...LISTINGS.filter(l => !matched.includes(l))].slice(0, 5);
   const maxCost = Math.max(...r.cost_items.map(c => c.amount), 1);
+  // 리포트에서 고른 첫 분야 → 지도 필터 이름 (AI 화면은 '의료건강', 지도 필터는 '의료·건강')
+  const firstCat = (data.conditions.categories || [])[0];
+  const mapCat = firstCat === '의료건강' ? '의료·건강' : firstCat;
 
   async function again() {
     setLoading(true);
@@ -49,15 +55,22 @@ export default function Report() {
     } catch (e) { show(e.message); }
     setLoading(false);
   }
-  function save() {
-    local.set('reports', [{ id: String(Date.now()), title: r.title, data }, ...local.get('reports', [])].slice(0, 20));
-    setSaved(true); show('리포트를 저장했어요');
+  // 저장하기 = 리포트를 PDF로 폰에 내려받기 (팀 피드백)
+  async function save() {
+    setSaving(true);
+    try {
+      await downloadReportPdf(reportRef.current, `태백on_창업리포트_${r.title}.pdf`);
+      setSaved(true); show('리포트를 다운로드했어요');
+    } catch (e) {
+      show(e.code === 'KAKAO' ? e.message : '다운로드에 실패했어요. 다시 시도해 주세요.');
+    }
+    setSaving(false);
   }
 
   return (
     <Shell active="/ai">
       <AiTabs tab="plan" />
-      <div className={s.col}>
+      <div className={s.col} ref={reportRef}>
         {data.demo && <p className="demo-banner" style={{ margin: '0 14px -16px' }}>API 키가 설정되지 않아 시연용 예시 결과를 보여드려요.</p>}
 
         <article className={`${s.summary} fade-in`} key={data.at}>
@@ -86,6 +99,12 @@ export default function Report() {
               </Link>
             ))}
           </div>
+          {/* 리포트 → 실제 매물 찾기 (홈 분야 버튼과 같은 필터로 지도 이동) */}
+          {mapCat && (
+            <Link href={`/map?cat=${encodeURIComponent(mapCat)}`} className={s.moreLink} data-pdf-ignore>
+              <MapPin size={16} />‘{mapCat}’ 조건으로 매물 전체 보기<ChevronRight size={16} />
+            </Link>
+          )}
         </section>
 
         <section className={s.cost}>
@@ -113,8 +132,8 @@ export default function Report() {
           </ul>
         </section>
 
-        <div className={a.btnRow}>
-          <button className={`${a.btnS} ${a.btnSLine} ${saved ? a.saved : ''}`} onClick={save}><Check size={17} />{saved ? '저장됨' : '저장하기'}</button>
+        <div className={a.btnRow} data-pdf-ignore>
+          <button className={`${a.btnS} ${a.btnSLine} ${saved ? a.saved : ''}`} onClick={save} disabled={saving}>{saving ? <><span className="spinner" />PDF 만드는 중</> : <><Check size={17} />{saved ? '다운로드됨' : '저장하기'}</>}</button>
           <button className={`${a.btnS} ${a.btnSDark}`} onClick={again} disabled={loading}>
             {loading ? <span className="spinner" /> : <RotateCcw size={17} />}다시 추천받기
           </button>

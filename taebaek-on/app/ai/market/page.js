@@ -1,10 +1,11 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Sparkles, User, Car, Building2, Wallet, Check, RotateCcw } from 'lucide-react';
 import { marketFor } from '@/lib/market';
-import { callAI, local } from '@/lib/client';
+import { callAI } from '@/lib/client';
+import { downloadReportPdf } from '@/lib/pdf';
 import { Shell, useToast } from '@/components/shell';
 import { AiTabs, aiStyles as a } from '@/components/ai';
 import s from './market.module.css';
@@ -19,6 +20,19 @@ function MarketInner() {
   const [summary, setSummary] = useState(m.summary);
   const [saved, setSaved] = useState(false);
   const [toast, show] = useToast();
+  // 저장하기 = 리포트를 PDF로 폰에 내려받기 (팀 피드백)
+  const reportRef = useRef(null);
+  const [saving, setSaving] = useState(false);
+  async function save() {
+    setSaving(true);
+    try {
+      await downloadReportPdf(reportRef.current, `태백on_상권리포트_${m.dong}.pdf`);
+      setSaved(true); show('리포트를 다운로드했어요');
+    } catch (e) {
+      show(e.code === 'KAKAO' ? e.message : '다운로드에 실패했어요. 다시 시도해 주세요.');
+    }
+    setSaving(false);
+  }
 
   useEffect(() => {
     let alive = true;
@@ -36,7 +50,7 @@ function MarketInner() {
   return (
     <Shell active="/ai">
       <AiTabs tab="market" />
-      <div className={s.col}>
+      <div className={s.col} ref={reportRef}>
         <article className={`${s.summary} fade-in`}>
           <p className={s.eyebrow}>AI 상권 분석 리포트</p>
           <h1 className={s.title}>태백시 {m.dong}</h1>
@@ -78,7 +92,7 @@ function MarketInner() {
         <section className={s.sec}>
           <h2 className={s.h2}>방문자 특성</h2>
           <div className={s.visitor}>
-            <div className={s.donut} style={{ background: donut }}>
+            <div className={s.donut} style={{ background: donut }} data-pdf-donut={JSON.stringify([[m.female, '#33C2DA'], [second, '#99E1ED'], [100 - m.female - second, '#E5E8E9']])}>
               <div className={s.donutHole}>여성<br />{m.female}%</div>
             </div>
             <div className={s.ages}>
@@ -101,9 +115,9 @@ function MarketInner() {
           </div>
         </section>
 
-        <div className={a.btnRow}>
-          <button className={`${a.btnS} ${a.btnSLine} ${saved ? a.saved : ''}`} onClick={() => { local.set('marketReports', [{ dong: m.dong, at: Date.now() }, ...local.get('marketReports', [])].slice(0, 20)); setSaved(true); show('리포트를 저장했어요'); }}>
-            <Check size={17} />{saved ? '저장됨' : '저장하기'}
+        <div className={a.btnRow} data-pdf-ignore>
+          <button className={`${a.btnS} ${a.btnSLine} ${saved ? a.saved : ''}`} onClick={save} disabled={saving}>
+            {saving ? <><span className="spinner" />PDF 만드는 중</> : <><Check size={17} />{saved ? '다운로드됨' : '저장하기'}</>}
           </button>
           <button className={`${a.btnS} ${a.btnSDark}`} onClick={() => router.push('/ai?tab=market')}><RotateCcw size={17} />다른 상권 분석하기</button>
         </div>

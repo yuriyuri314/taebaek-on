@@ -47,3 +47,7 @@
 .box li:last-child { border-bottom: none; }
 .box a { display: block; }
 .box a:active { color: var(--p700); }
+
+/* 이 조건으로 매물 전체 보기 */
+.moreLink { margin: 14px 16px 0; height: 46px; border-radius: 15px; border: 1px solid var(--p300); background: var(--p100); color: var(--p800); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 700; transition: background .15s, transform .1s; }
+.moreLink:active { background: var(--p200); transform: scale(.98); }
