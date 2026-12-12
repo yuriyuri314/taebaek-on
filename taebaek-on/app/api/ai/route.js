@@ -99,7 +99,7 @@ function badRequest(msg) {
   return Response.json({ error: msg }, { status: 400 });
 }
 
-async function callGemini({ system, contents, json }) {
+async function callGemini({ system, contents, json, speed = 'fast' }) {
   const key = process.env.GEMINI_API_KEY;
   const model = process.env.GEMINI_MODEL || 'gemini-flash-latest';
   const body = (fast) => JSON.stringify({
@@ -113,8 +113,10 @@ async function callGemini({ system, contents, json }) {
     },
   });
   // 한 번 시도할 때마다 제한 시간을 따로 둠 (구글 쪽이 붐비면 응답이 멈추기도 해서)
+  const ctrls = new Set();
   async function attempt(m, ms) {
     const ctrl = new AbortController();
+    ctrls.add(ctrl);
     const timer = setTimeout(() => ctrl.abort(), ms);
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`;
     const opts = (fast) => ({ method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: body(fast), signal: ctrl.signal });
@@ -127,20 +129,40 @@ async function callGemini({ system, contents, json }) {
       return { status: e?.name === 'AbortError' ? 504 : 502, raw: String(e?.name || e) };
     } finally {
       clearTimeout(timer);
+      ctrls.delete(ctrl);
     }
   }
-  // 기본 모델 → 가벼운 모델 → 다른 세대 모델 → 기본 모델 순서로, 붐비거나 늦으면 다음으로
-  // (구글 쪽 모델별로 혼잡도가 달라서, 한 모델이 막혀도 다른 모델이 답하는 경우가 많음)
-  const plan = [[model, 14000], ['gemini-flash-lite-latest', 13000], ['gemini-2.5-flash', 12000], [model, 10000]];
+
+  // 속도 우선(상권 요약·채팅): 가벼운 모델 먼저 / 품질 우선(창업 리포트·사진 분석): 기본 모델 먼저
+  // 앞 모델이 오류를 내면 바로, 답이 늦으면 hedgeMs 뒤에 다음 모델을 함께 출발시키고 먼저 온 답을 씀
+  const LITE = 'gemini-flash-lite-latest';
+  const plan = speed === 'fast'
+    ? { list: [[LITE, 9000], [model, 10000], [LITE, 8000]], hedgeMs: 3500 }
+    : { list: [[model, 16000], [LITE, 13000], [LITE, 10000]], hedgeMs: 7000 };
+  const RETRY = [404, 429, 500, 502, 503, 504];
   const started = Date.now();
-  let r;
-  for (const [m, ms] of plan) {
-    r = await attempt(m, ms);
-    const ok = r.status >= 200 && r.status < 300;
-    console.log(`[ai] model=${m} status=${r.status} ms=${Date.now() - started}${ok ? '' : ' ' + r.raw.replace(/\s+/g, ' ').slice(0, 160)}`);
-    // 404(그 모델이 없음)·429(그 모델 사용량 초과)도 다음 모델로 넘김
-    if (![404, 429, 500, 502, 503, 504].includes(r.status)) break;
-  }
+  const r = await new Promise(resolve => {
+    let i = 0, pending = 0, done = false, last = { status: 502, raw: 'no attempt' };
+    const finish = (res) => { done = true; ctrls.forEach(c => c.abort()); resolve(res); };
+    const launch = () => {
+      if (done) return;
+      if (i >= plan.list.length) { if (!pending) finish(last); return; }
+      const [m, ms] = plan.list[i++];
+      pending++;
+      const hedge = setTimeout(launch, plan.hedgeMs);
+      attempt(m, ms).then(res => {
+        pending--;
+        clearTimeout(hedge);
+        if (done) return;
+        const ok = res.status >= 200 && res.status < 300;
+        console.log(`[ai] ${speed} model=${m} status=${res.status} ms=${Date.now() - started}${ok ? '' : ' ' + res.raw.replace(/\s+/g, ' ').slice(0, 160)}`);
+        if (ok || !RETRY.includes(res.status)) return finish(res);
+        last = res;
+        launch();
+      });
+    };
+    launch();
+  });
   const st = r.status;
   if (st === 504) return { error: 'AI 응답이 늦어지고 있어요. 다시 시도해 주세요.', status: 504 };
   if (st === 500 || st === 503) return { error: 'AI가 지금 붐비고 있어요. 잠시 후 다시 시도해 주세요.', status: 503 };
@@ -203,7 +225,7 @@ export async function POST(req) {
     };
     const demo = DEMO.plan(cond);
     if (!hasKey) return Response.json({ demo: true, result: demo });
-    const out = await callGemini({ system: planPrompt(cond), json: true, contents: [{ role: 'user', parts: [{ text: '조건에 맞는 창업 리포트를 JSON으로 답해 주세요.' }] }] });
+    const out = await callGemini({ speed: 'quality', system: planPrompt(cond), json: true, contents: [{ role: 'user', parts: [{ text: '조건에 맞는 창업 리포트를 JSON으로 답해 주세요.' }] }] });
     if (out.error) return Response.json({ error: out.error }, { status: out.status });
     const parsed = parseJson(out.text);
     if (!parsed) return Response.json({ error: '결과를 읽지 못했어요. 다시 시도해 주세요.' }, { status: 502 });
@@ -257,7 +279,7 @@ export async function POST(req) {
     const demo = { use: '근린생활시설', summary: '창업 공간으로 활용하기 좋은 상가 공간이에요.', recommend: ['요식', '뷰티'], options: [] };
     if (!hasKey) return Response.json({ demo: true, result: demo });
     const parts = [{ text: '이 공간 사진을 분석해 JSON으로 답해 주세요.' }, ...imgs.map(i => ({ inline_data: { mime_type: i.mimeType, data: i.data } }))];
-    const out = await callGemini({ system: spacePrompt(info), json: true, contents: [{ role: 'user', parts }] });
+    const out = await callGemini({ speed: 'quality', system: spacePrompt(info), json: true, contents: [{ role: 'user', parts }] });
     if (out.error) return Response.json({ error: out.error }, { status: out.status });
     const parsed = parseJson(out.text);
     if (!parsed) return Response.json({ error: '분석 결과를 읽지 못했어요. 다시 시도해 주세요.' }, { status: 502 });

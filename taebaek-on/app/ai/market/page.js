@@ -4,7 +4,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Sparkles, User, Car, Building2, Wallet, Check, RotateCcw } from 'lucide-react';
 import { marketFor } from '@/lib/market';
-import { callAI, saveReport, savedReports } from '@/lib/client';
+import { callAI, saveReport, savedReports, session } from '@/lib/client';
 import { downloadReportPdf } from '@/lib/pdf';
 import { Shell, useToast } from '@/components/shell';
 import { AiTabs, aiStyles as a } from '@/components/ai';
@@ -43,9 +43,12 @@ function MarketInner() {
     // 저장한 리포트에서 열면 저장할 때의 요약을 그대로 보여줌
     const kept = savedKey && savedReports().find(r => r.key === savedKey && r.summary);
     if (kept) { setSummary(kept.summary); setSummaryLoading(false); return; }
+    // 이번 접속에서 이미 받은 동네 요약은 다시 기다리지 않음
+    const cached = session.get(`marketSummary:${m.dong}`, null);
+    if (cached) { setSummary(cached); setSummaryLoading(false); return; }
     setSummary(m.summary); setSummaryLoading(true);
     callAI({ task: 'market', dong: m.dong, fallback: m.summary, stats: { 유동인구: m.people, 교통량: m.traffic, 거래량: m.deals, 평균임대료: m.rent, 외지방문객비율: m.outsider, 업종: m.biz } })
-      .then(r => { if (alive && r.summary) setSummary(r.summary); })
+      .then(r => { if (r.summary && !r.demo) session.set(`marketSummary:${m.dong}`, r.summary); if (alive && r.summary) setSummary(r.summary); })
       .catch(() => {})
       .finally(() => { if (alive) setSummaryLoading(false); });
     return () => { alive = false; };
