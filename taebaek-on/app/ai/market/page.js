@@ -4,7 +4,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Sparkles, User, Car, Building2, Wallet, Check, RotateCcw } from 'lucide-react';
 import { marketFor } from '@/lib/market';
-import { callAI } from '@/lib/client';
+import { callAI, saveReport } from '@/lib/client';
 import { downloadReportPdf } from '@/lib/pdf';
 import { Shell, useToast } from '@/components/shell';
 import { AiTabs, aiStyles as a } from '@/components/ai';
@@ -20,18 +20,19 @@ function MarketInner() {
   const [summary, setSummary] = useState(m.summary);
   const [saved, setSaved] = useState(false);
   const [toast, show] = useToast();
-  // 저장하기 = 리포트를 PDF로 폰에 내려받기 (팀 피드백)
+  // 저장하기 = 앱 안(마이 > 저장한 리포트)에 저장 + PDF로 폰에 내려받기
   const reportRef = useRef(null);
   const [saving, setSaving] = useState(false);
   async function save() {
     setSaving(true);
+    saveReport({ key: `market-${m.dong}`, type: 'market', title: `${m.dong} 상권 리포트`, sub: '상권 분석', dong: m.dong, at: Date.now() });
     try {
       await downloadReportPdf(reportRef.current, `태백on_상권리포트_${m.dong}.pdf`);
-      setSaved(true); show('리포트를 다운로드했어요');
+      show({ text: '저장했어요 · PDF도 내려받았어요', href: '/my/reports', label: '보기' });
     } catch (e) {
-      show(e.code === 'KAKAO' ? e.message : '다운로드에 실패했어요. 다시 시도해 주세요.');
+      show({ text: e.code === 'KAKAO' ? '앱에 저장했어요 · PDF는 다른 브라우저에서' : '앱에 저장했어요 · PDF는 실패했어요', href: '/my/reports', label: '보기' });
     }
-    setSaving(false);
+    setSaved(true); setSaving(false);
   }
 
   useEffect(() => {
@@ -117,7 +118,7 @@ function MarketInner() {
 
         <div className={a.btnRow} data-pdf-ignore>
           <button className={`${a.btnS} ${a.btnSLine} ${saved ? a.saved : ''}`} onClick={save} disabled={saving}>
-            {saving ? <><span className="spinner" />PDF 만드는 중</> : <><Check size={17} />{saved ? '다운로드됨' : '저장하기'}</>}
+            {saving ? <><span className="spinner" />PDF 만드는 중</> : <><Check size={17} />{saved ? '저장됨' : '저장하기'}</>}
           </button>
           <button className={`${a.btnS} ${a.btnSDark}`} onClick={() => router.push('/ai?tab=market')}><RotateCcw size={17} />다른 상권 분석하기</button>
         </div>

@@ -3,10 +3,10 @@
 import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { X, MapPin, Snowflake, CookingPot, Bath, Car, PanelTop, Store, TrainFront, ShieldCheck, Landmark, ChartColumn, ChevronRight, Building2, User, Phone, MessageSquare, Sparkles, Trash2 } from 'lucide-react';
+import { X, MapPin, Snowflake, CookingPot, Bath, Car, PanelTop, Store, TrainFront, ShieldCheck, Landmark, ChartColumn, ChevronRight, Building2, User, Phone, MessageSquare, Sparkles, Trash2, CalendarCheck } from 'lucide-react';
 import { getListing, priceText, metaText, pyeong, floorLabel, imgOf } from '@/lib/data';
 import { agentOf } from '@/lib/content';
-import { addRecent, findListing, removeMyListing } from '@/lib/client';
+import { addRecent, addContact, findListing, removeMyListing } from '@/lib/client';
 import { Shell, useBack, useToast } from '@/components/shell';
 import s from './detail.module.css';
 
@@ -31,7 +31,7 @@ function ContactBtn({ kind, phone, l, owner, className, onMissing, onAsk, childr
   return <button className={className} onClick={() => (href ? onAsk({ kind, href, phone }) : onMissing())}>{children}</button>;
 }
 
-function ContactConfirm({ ask, agent, onClose }) {
+function ContactConfirm({ ask, agent, l, onClose }) {
   if (!ask) return null;
   const what = ask.kind === 'tel' ? '전화' : '문자';
   return (
@@ -41,7 +41,7 @@ function ContactConfirm({ ask, agent, onClose }) {
         <p>이 매물은 발표 시연용 가상 매물이에요.<br />연결하면 실제 사무소({ask.phone})로 {what}가 가요.</p>
         <div className={s.dialogBtns}>
           <button className={s.btnLine} onClick={onClose}>취소</button>
-          <a className={s.btnDark} href={ask.href} onClick={onClose}>{what} 연결하기</a>
+          <a className={s.btnDark} href={ask.href} onClick={() => { addContact({ kind: ask.kind, listingId: l.id, title: `${l.dong} ${l.sub} · ${priceText(l)}`, agent: agent.name, at: Date.now() }); onClose(); }}>{what} 연결하기</a>
         </div>
       </div>
     </div>
@@ -169,6 +169,7 @@ function DetailInner() {
             <ContactBtn kind="tel" phone={agentOf(l.id).phone} l={l} className={s.btnLine} onAsk={setAsk} onMissing={() => demo('전화')}><Phone size={16} />부동산 전화</ContactBtn>
             <ContactBtn kind="sms" phone={agentOf(l.id).phone} l={l} className={s.btnDark} onAsk={setAsk} onMissing={() => demo('문자')}><MessageSquare size={16} />부동산 문자</ContactBtn>
           </div>
+          <Link href={`/listing/${l.id}/visit`} className={s.visitBtn}><CalendarCheck size={17} />상담·방문 신청하기</Link>
         </section>
 
         <section className={s.sec} style={{ paddingTop: 16, paddingBottom: 24, gap: 16 }}>
@@ -186,7 +187,7 @@ function DetailInner() {
         )}
       </div>
       {toast}
-      <ContactConfirm ask={ask} agent={agentOf(l.id)} onClose={() => setAsk(null)} />
+      <ContactConfirm ask={ask} agent={agentOf(l.id)} l={l} onClose={() => setAsk(null)} />
     </Shell>
   );
 }

@@ -55,7 +55,7 @@ export function Onboarding() {
         <div className={s.dots}>
           {SLIDES.map((_, k) => <button key={k} className={`${s.dot} ${k === i ? s.dotOn : ''}`} onClick={() => go(k)} aria-label={`${k + 1}번째 소개`} />)}
         </div>
-        <button className={s.cta} onClick={() => (last ? done() : go(i + 1))}>{last ? '시작하기' : '다음'}</button>
+        <button className={s.cta} onClick={() => (last ? done() : go(i + 1))}>{last ? '둘러보기' : '다음'}</button>
       </div>
     </div>
   );

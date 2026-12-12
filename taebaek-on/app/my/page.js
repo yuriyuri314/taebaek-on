@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Heart, Clock, Settings, Building2, ChevronRight, ArrowUpRight, Sparkles } from 'lucide-react';
+import { Heart, Clock, Settings, Building2, ChevronRight, ArrowUpRight, Sparkles, FileText, CalendarCheck } from 'lucide-react';
 import { Shell, useToast } from '@/components/shell';
 import s from './my.module.css';
 
@@ -11,6 +11,8 @@ export default function My() {
   const menu = [
     { label: '찜한 공간', Icon: Heart, href: '/my/likes' },
     { label: '최근 본 공간', Icon: Clock, href: '/my/likes?tab=recent' },
+    { label: '저장한 리포트', Icon: FileText, href: '/my/reports' },
+    { label: '신청·연락 내역', Icon: CalendarCheck, href: '/my/visits' },
     { label: '설정', Icon: Settings, onClick: () => show('설정은 준비 중이에요') },
     { label: '빈 공간 등록하기', Icon: Building2, href: '/register' },
   ];

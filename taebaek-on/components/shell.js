@@ -83,14 +83,23 @@ export function ChatbotFab({ bubble = true }) {
   );
 }
 
+// show('문구') 또는 show({ text: '저장했어요', href: '/my/reports', label: '보기' })
 export function useToast() {
   const [msg, setMsg] = useState('');
   useEffect(() => {
     if (!msg) return;
-    const t = setTimeout(() => setMsg(''), 1800);
+    const t = setTimeout(() => setMsg(''), typeof msg === 'object' ? 3200 : 1800);
     return () => clearTimeout(t);
   }, [msg]);
-  return [msg ? <div className="toast" role="status">{msg}</div> : null, setMsg];
+  if (!msg) return [null, setMsg];
+  if (typeof msg === 'string') return [<div className="toast" role="status">{msg}</div>, setMsg];
+  return [
+    <div className="toast toast-action" role="status">
+      <span>{msg.text}</span>
+      {msg.href && <Link href={msg.href} className="toast-link">{msg.label || '보기'}</Link>}
+    </div>,
+    setMsg,
+  ];
 }
 
 // 캐러셀: 터치 스와이프 + 마우스 드래그

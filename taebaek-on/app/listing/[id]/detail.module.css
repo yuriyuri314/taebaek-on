@@ -61,3 +61,5 @@
 .dialogBtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 12px; }
 @keyframes dimIn { from { opacity: 0; } }
 @keyframes dlgIn { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+.visitBtn { height: 46px; border-radius: 13px; background: var(--p600); color: #fff; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 700; transition: transform .1s, background .15s; box-shadow: 0 6px 16px rgba(0,154,184,.2); }
+.visitBtn:active { transform: scale(.98); background: var(--p700); }

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Target, Wallet, TrendingUp, ChartColumn, Lightbulb, ClipboardList, Check, RotateCcw, MapPin, ChevronRight } from 'lucide-react';
 import { LISTINGS, priceText } from '@/lib/data';
 import { NOTICES } from '@/lib/content';
-import { callAI, session } from '@/lib/client';
+import { callAI, session, saveReport } from '@/lib/client';
 import { downloadReportPdf } from '@/lib/pdf';
 import { Shell, useDragScroll, useToast } from '@/components/shell';
 import { AiTabs, aiStyles as a } from '@/components/ai';
@@ -55,16 +55,17 @@ export default function Report() {
     } catch (e) { show(e.message); }
     setLoading(false);
   }
-  // 저장하기 = 리포트를 PDF로 폰에 내려받기 (팀 피드백)
+  // 저장하기 = 앱 안(마이 > 저장한 리포트)에 저장 + PDF로 폰에 내려받기
   async function save() {
     setSaving(true);
+    saveReport({ key: `plan-${data.at || r.title}`, type: 'plan', title: r.title, sub: (data.conditions.categories || []).join('·') || '창업 리포트', at: Date.now(), data });
     try {
       await downloadReportPdf(reportRef.current, `태백on_창업리포트_${r.title}.pdf`);
-      setSaved(true); show('리포트를 다운로드했어요');
+      show({ text: '저장했어요 · PDF도 내려받았어요', href: '/my/reports', label: '보기' });
     } catch (e) {
-      show(e.code === 'KAKAO' ? e.message : '다운로드에 실패했어요. 다시 시도해 주세요.');
+      show({ text: e.code === 'KAKAO' ? '앱에 저장했어요 · PDF는 다른 브라우저에서' : '앱에 저장했어요 · PDF는 실패했어요', href: '/my/reports', label: '보기' });
     }
-    setSaving(false);
+    setSaved(true); setSaving(false);
   }
 
   return (
@@ -133,7 +134,7 @@ export default function Report() {
         </section>
 
         <div className={a.btnRow} data-pdf-ignore>
-          <button className={`${a.btnS} ${a.btnSLine} ${saved ? a.saved : ''}`} onClick={save} disabled={saving}>{saving ? <><span className="spinner" />PDF 만드는 중</> : <><Check size={17} />{saved ? '다운로드됨' : '저장하기'}</>}</button>
+          <button className={`${a.btnS} ${a.btnSLine} ${saved ? a.saved : ''}`} onClick={save} disabled={saving}>{saving ? <><span className="spinner" />PDF 만드는 중</> : <><Check size={17} />{saved ? '저장됨' : '저장하기'}</>}</button>
           <button className={`${a.btnS} ${a.btnSDark}`} onClick={again} disabled={loading}>
             {loading ? <span className="spinner" /> : <RotateCcw size={17} />}다시 추천받기
           </button>

@@ -69,6 +69,21 @@ export function findListing(id) {
   return LISTINGS.find(l => l.id === id) || myListings().find(l => l.id === id) || null;
 }
 
+// ---------- 저장한 리포트 / 방문 신청 / 연락한 매물 (이 기기에만 저장) ----------
+export function savedReports() { return local.get('savedReports', []); }
+export function saveReport(item) {
+  let list = [item, ...savedReports().filter(r => r.key !== item.key)].slice(0, 20);
+  while (list.length && !local.set('savedReports', list)) list = list.slice(0, -1);
+}
+export function removeReport(key) { local.set('savedReports', savedReports().filter(r => r.key !== key)); }
+
+export function visits() { return local.get('visits', []); }
+export function saveVisit(v) { local.set('visits', [v, ...visits()]); }
+export function cancelVisit(id) { local.set('visits', visits().map(v => (v.id === id ? { ...v, status: 'canceled' } : v))); }
+
+export function contacts() { return local.get('contacts', []); }
+export function addContact(c) { local.set('contacts', [c, ...contacts()].slice(0, 30)); }
+
 // ---------- 이미지 줄이기 (전송 크기 제한을 지키기 위해) ----------
 export function resizeImage(file, maxSize = 1024, quality = 0.72) {
   return new Promise((resolve, reject) => {
