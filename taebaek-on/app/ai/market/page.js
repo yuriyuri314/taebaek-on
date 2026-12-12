@@ -47,7 +47,7 @@ function MarketInner() {
     const cached = session.get(`marketSummary:${m.dong}`, null);
     if (cached) { setSummary(cached); setSummaryLoading(false); return; }
     setSummary(m.summary); setSummaryLoading(true);
-    callAI({ task: 'market', dong: m.dong, fallback: m.summary, stats: { 유동인구: m.people, 교통량: m.traffic, 거래량: m.deals, 평균임대료: m.rent, 외지방문객비율: m.outsider, 업종: m.biz } })
+    callAI({ task: 'market', dong: m.dong, fallback: m.summary, stats: { 유동인구: m.people, 교통량: m.traffic, 거래량: m.deals, '평균임대료(만원/3.3㎡)': m.rent, '임대료_태백평균대비(%)': m.rentDiff, '유동인구_전월대비(%)': m.peopleDiff, '외지방문객비율(%)': m.outsider, 업종별_점포수: m.biz } })
       .then(r => { if (r.summary && !r.demo) session.set(`marketSummary:${m.dong}`, r.summary); if (alive && r.summary) setSummary(r.summary); })
       .catch(() => {})
       .finally(() => { if (alive) setSummaryLoading(false); });
