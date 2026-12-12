@@ -78,7 +78,7 @@ export default function VisitPage() {
           <div><dt>신청</dt><dd>{done.kind}</dd></div>
           <div><dt>희망 일시</dt><dd>{done.date} {done.time}</dd></div>
           <div><dt>연락처</dt><dd>{done.name} · {done.phone}</dd></div>
-          <div><dt>담당</dt><dd>{done.agent}<br /><span>{done.agentPhone}</span></dd></div>
+          <div><dt>문의처</dt><dd>{done.agent}<br /><span>{done.agentPhone}</span></dd></div>
         </dl>
         <p className={s.note}>시연용 앱이라 신청 내용은 이 기기에만 저장되고, 부동산에 실제로 전달되지 않아요.<br />실제 서비스에서는 담당 부동산이 확인 후 연락드려요.</p>
         <div className={s.doneBtns}>
@@ -98,7 +98,7 @@ export default function VisitPage() {
       <div className={r.col}>
         <div className={s.agentBox}>
           <span className={s.agentIcon}><Building2 size={20} strokeWidth={1.7} /></span>
-          <div><strong>{agent.name}</strong><span>이 매물 담당 부동산</span></div>
+          <div><strong>{agent.name}</strong><span>태백 지역 부동산 문의처</span></div>
         </div>
         <p className={s.notice}><Info size={15} /><span><b>시연용 신청이에요.</b> 신청 내용은 이 기기에만 저장되고 부동산에 실제로 전달되지 않아요. 실제 서비스에서는 담당 부동산에 전달돼요.</span></p>
 

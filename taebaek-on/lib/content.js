@@ -104,7 +104,8 @@ export const AGENTS = [
   { name: '우리공인중개사사무소', phone: '033-554-8949' },
   { name: 'ok공인중개사사무소', phone: '033-554-8989' },
 ];
-// 매물번호로 담당 부동산을 정함 (같은 매물은 항상 같은 사무소)
+// 매물마다 문의처로 보여 줄 지역 부동산을 정함 (같은 매물은 항상 같은 사무소)
+// 매물은 시연용이라 '이 매물 담당'이 아니라 '지역 부동산 문의처'로만 표시함
 export function agentOf(id = '') {
   let h = 0;
   for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
