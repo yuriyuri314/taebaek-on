@@ -52,3 +52,12 @@
 .btnLine:active { background: var(--g100); transform: scale(.97); }
 .btnDark { background: var(--p800); color: #fff; }
 .btnDark:active { background: #005564; transform: scale(.97); }
+
+/* 전화·문자 연결 전 확인창 */
+.dim { position: fixed; inset: 0; z-index: 300; background: rgba(32, 41, 44, .45); display: flex; align-items: center; justify-content: center; padding: 0 24px; animation: dimIn .15s ease-out; }
+.dialog { width: 100%; max-width: 342px; background: #fff; border-radius: 20px; padding: 24px 20px 20px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 12px 32px rgba(0,0,0,.18); animation: dlgIn .18s ease-out; }
+.dialog h3 { font-size: 17px; line-height: 24px; font-weight: 700; letter-spacing: -0.4px; color: var(--g900); }
+.dialog p { font-size: 13px; line-height: 20px; color: var(--g700); }
+.dialogBtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 12px; }
+@keyframes dimIn { from { opacity: 0; } }
+@keyframes dlgIn { from { opacity: 0; transform: translateY(8px) scale(.98); } }

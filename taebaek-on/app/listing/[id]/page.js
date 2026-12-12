@@ -18,13 +18,34 @@ const OPTIONS = [
   { name: '간판', Icon: PanelTop },
 ];
 
-// 누르면 폰의 전화앱(tel:) 또는 문자앱(sms:)으로 이동. 문자에는 매물 정보를 미리 적어 둠
-function ContactBtn({ kind, phone, l, owner, className, onMissing, children }) {
+// 누르면 확인창을 먼저 띄우고, '연결하기'를 눌러야 폰의 전화앱(tel:)·문자앱(sms:)으로 이동. 문자에는 매물 정보를 미리 적어 둠
+function contactHref(kind, phone, l, owner) {
   const num = (phone || '').replace(/[^0-9+]/g, '');
-  if (!num) return <button className={className} onClick={onMissing}>{children}</button>;
+  if (!num) return '';
   const body = encodeURIComponent(`[태백 on] 매물번호 ${l.id} (${priceText(l)}, ${l.dong}) ${owner ? '건물주와 연결 부탁드립니다.' : '문의드립니다.'}`);
-  const href = kind === 'tel' ? `tel:${num}` : `sms:${num}?&body=${body}`;
-  return <a className={className} href={href}>{children}</a>;
+  return kind === 'tel' ? `tel:${num}` : `sms:${num}?&body=${body}`;
+}
+
+function ContactBtn({ kind, phone, l, owner, className, onMissing, onAsk, children }) {
+  const href = contactHref(kind, phone, l, owner);
+  return <button className={className} onClick={() => (href ? onAsk({ kind, href, phone }) : onMissing())}>{children}</button>;
+}
+
+function ContactConfirm({ ask, agent, onClose }) {
+  if (!ask) return null;
+  const what = ask.kind === 'tel' ? '전화' : '문자';
+  return (
+    <div className={s.dim} onClick={onClose} role="presentation">
+      <div className={s.dialog} role="dialog" aria-modal="true" aria-labelledby="cc-title" onClick={(e) => e.stopPropagation()}>
+        <h3 id="cc-title">{agent.name}에 {what}할까요?</h3>
+        <p>이 매물은 발표 시연용 가상 매물이에요.<br />연결하면 실제 사무소({ask.phone})로 {what}가 가요.</p>
+        <div className={s.dialogBtns}>
+          <button className={s.btnLine} onClick={onClose}>취소</button>
+          <a className={s.btnDark} href={ask.href} onClick={onClose}>{what} 연결하기</a>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function DetailInner() {
@@ -38,6 +59,7 @@ function DetailInner() {
   useEffect(() => { if (!l) setL(findListing(id) || null); }, [id, l]);
   useEffect(() => { if (l) addRecent(l.id); }, [l]);
   const [confirmDel, setConfirmDel] = useState(false);
+  const [ask, setAsk] = useState(null);
 
   if (l === undefined) return <Shell active={from}><div style={{ height: 300 }} /></Shell>;
   if (!l) return (
@@ -144,8 +166,8 @@ function DetailInner() {
             <div><h3>{agentOf(l.id).name}</h3><p>강원특별자치도 태백시 · {agentOf(l.id).phone}<br />이 매물 담당 공인중개사사무소</p></div>
           </div>
           <div className={s.btns}>
-            <ContactBtn kind="tel" phone={agentOf(l.id).phone} l={l} className={s.btnLine} onMissing={() => demo('전화')}><Phone size={16} />부동산 전화</ContactBtn>
-            <ContactBtn kind="sms" phone={agentOf(l.id).phone} l={l} className={s.btnDark} onMissing={() => demo('문자')}><MessageSquare size={16} />부동산 문자</ContactBtn>
+            <ContactBtn kind="tel" phone={agentOf(l.id).phone} l={l} className={s.btnLine} onAsk={setAsk} onMissing={() => demo('전화')}><Phone size={16} />부동산 전화</ContactBtn>
+            <ContactBtn kind="sms" phone={agentOf(l.id).phone} l={l} className={s.btnDark} onAsk={setAsk} onMissing={() => demo('문자')}><MessageSquare size={16} />부동산 문자</ContactBtn>
           </div>
         </section>
 
@@ -156,14 +178,15 @@ function DetailInner() {
             <div><h3>{l.dong} 건물주</h3><p>본인 인증 완료 · 연락 가능 시간 09:00~19:00<br />건물주 연락은 담당 부동산이 연결해 드려요</p></div>
           </div>
           <div className={s.btns}>
-            <ContactBtn kind="tel" phone={agentOf(l.id).phone} l={l} owner className={s.btnLine} onMissing={() => demo('전화')}><Phone size={16} />건물주 전화</ContactBtn>
-            <ContactBtn kind="sms" phone={agentOf(l.id).phone} l={l} owner className={s.btnDark} onMissing={() => demo('문자')}><MessageSquare size={16} />건물주 문자</ContactBtn>
+            <ContactBtn kind="tel" phone={agentOf(l.id).phone} l={l} owner className={s.btnLine} onAsk={setAsk} onMissing={() => demo('전화')}><Phone size={16} />건물주 전화</ContactBtn>
+            <ContactBtn kind="sms" phone={agentOf(l.id).phone} l={l} owner className={s.btnDark} onAsk={setAsk} onMissing={() => demo('문자')}><MessageSquare size={16} />건물주 문자</ContactBtn>
           </div>
         </section>
           </>
         )}
       </div>
       {toast}
+      <ContactConfirm ask={ask} agent={agentOf(l.id)} onClose={() => setAsk(null)} />
     </Shell>
   );
 }
