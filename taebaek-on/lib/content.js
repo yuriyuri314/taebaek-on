@@ -98,7 +98,15 @@ export const NEWS = [
 
 // ---------- 매물 상세 전화·문자 연결 ----------
 // 받아도 되는 실제 번호만 넣기 (예: '010-1234-5678'). 비워 두면 버튼을 눌러도 전화가 걸리지 않고 안내만 떠요.
-export const CONTACT = {
-  agentPhone: '', // 부동산(탄탄대로 공인중개사사무소) 전화·문자
-  ownerPhone: '', // 건물주 전화·문자
-};
+// 매물 문의 연결 부동산 (팀 현장 인터뷰에서 만난 태백 실제 사무소)
+export const AGENTS = [
+  { name: '태백 복돼지공인중개사사무소', phone: '033-553-8545' },
+  { name: '우리공인중개사사무소', phone: '033-554-8949' },
+  { name: 'ok공인중개사사무소', phone: '033-554-8989' },
+];
+// 매물번호로 담당 부동산을 정함 (같은 매물은 항상 같은 사무소)
+export function agentOf(id = '') {
+  let h = 0;
+  for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return AGENTS[h % AGENTS.length];
+}
