@@ -133,11 +133,12 @@ async function callGemini({ system, contents, json, speed = 'fast' }) {
     }
   }
 
-  // 속도 우선(상권 요약·채팅): 가벼운 모델 먼저 / 품질 우선(창업 리포트·사진 분석): 기본 모델 먼저
-  // 앞 모델이 오류를 내면 바로, 답이 늦으면 hedgeMs 뒤에 다음 모델을 함께 출발시키고 먼저 온 답을 씀
+  // 항상 기본 모델에게 먼저 물어 답의 품질을 지키고,
+  // 오류가 나면 바로 / 답이 늦으면 hedgeMs 뒤에 가벼운 모델을 함께 출발시켜 먼저 온 답을 씀
+  // (짧은 답인 상권 요약·채팅은 3초, 긴 답인 창업 리포트·사진 분석은 7초 기다림)
   const LITE = 'gemini-flash-lite-latest';
   const plan = speed === 'fast'
-    ? { list: [[LITE, 9000], [model, 10000], [LITE, 8000]], hedgeMs: 3500 }
+    ? { list: [[model, 12000], [LITE, 9000], [LITE, 8000]], hedgeMs: 3000 }
     : { list: [[model, 16000], [LITE, 13000], [LITE, 10000]], hedgeMs: 7000 };
   const RETRY = [404, 429, 500, 502, 503, 504];
   const started = Date.now();
