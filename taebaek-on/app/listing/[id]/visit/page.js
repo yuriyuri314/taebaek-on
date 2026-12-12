@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { ArrowLeft, CalendarCheck, Building2, Check } from 'lucide-react';
+import { ArrowLeft, CalendarCheck, Building2, Check, Info } from 'lucide-react';
 import { getListing, priceText } from '@/lib/data';
 import { agentOf } from '@/lib/content';
 import { findListing, saveVisit } from '@/lib/client';
@@ -48,6 +48,7 @@ export default function VisitPage() {
   const [memo, setMemo] = useState('');
   const [agree, setAgree] = useState(false);
   const [done, setDone] = useState(null);
+  const [ask, setAsk] = useState(false);
 
   if (l === undefined) return <Shell active="none"><div style={{ height: 300 }} /></Shell>;
   if (!l) return <Shell active="none"><p style={{ padding: 40, textAlign: 'center' }}>매물을 찾을 수 없어요. <Link href="/list" style={{ color: 'var(--p600)' }}>리스트로</Link></p></Shell>;
@@ -59,6 +60,7 @@ export default function VisitPage() {
 
   function submit() {
     if (missing) return;
+    setAsk(false);
     const v = { id: `V-${Date.now()}`, listingId: l.id, title: `${l.dong} ${l.sub}`, price: priceText(l), img: l.thumb || l.img, kind, date: `${dayObj.m}월 ${dayObj.d}일 (${dayObj.w})`, time, name: name.trim(), phone, memo: memo.trim(), agent: agent.name, agentPhone: agent.phone, status: 'requested', at: Date.now() };
     saveVisit(v);
     setDone(v);
@@ -70,7 +72,7 @@ export default function VisitPage() {
       <div className={s.done}>
         <span className={s.doneIcon}><Check size={34} strokeWidth={2.6} /></span>
         <h1>상담 신청을 완료했어요</h1>
-        <p>담당 부동산이 확인 후 연락드릴 예정이에요.</p>
+        <span className={s.demoTag}>시연용 · 부동산에 전달되지 않음</span>
         <dl className={s.sum}>
           <div><dt>매물</dt><dd>{l.id} · {done.title}</dd></div>
           <div><dt>신청</dt><dd>{done.kind}</dd></div>
@@ -78,7 +80,7 @@ export default function VisitPage() {
           <div><dt>연락처</dt><dd>{done.name} · {done.phone}</dd></div>
           <div><dt>담당</dt><dd>{done.agent}<br /><span>{done.agentPhone}</span></dd></div>
         </dl>
-        <p className={s.note}>시연용 앱이라 신청 내용은 이 기기에만 저장되고, 부동산에 실제로 전송되지는 않아요.</p>
+        <p className={s.note}>시연용 앱이라 신청 내용은 이 기기에만 저장되고, 부동산에 실제로 전달되지 않아요.<br />실제 서비스에서는 담당 부동산이 확인 후 연락드려요.</p>
         <div className={s.doneBtns}>
           <button className="btn btn-dark" onClick={() => router.replace('/my/visits')}>신청 내역 보기</button>
           <button className={`btn ${s.ghost}`} onClick={() => router.replace(`/listing/${l.id}`)}>매물로 돌아가기</button>
@@ -96,8 +98,9 @@ export default function VisitPage() {
       <div className={r.col}>
         <div className={s.agentBox}>
           <span className={s.agentIcon}><Building2 size={20} strokeWidth={1.7} /></span>
-          <div><strong>{agent.name}</strong><span>이 매물 담당 부동산에 신청이 접수돼요</span></div>
+          <div><strong>{agent.name}</strong><span>이 매물 담당 부동산</span></div>
         </div>
+        <p className={s.notice}><Info size={15} /><span><b>시연용 신청이에요.</b> 신청 내용은 이 기기에만 저장되고 부동산에 실제로 전달되지 않아요. 실제 서비스에서는 담당 부동산에 전달돼요.</span></p>
 
         <section className={r.sec}>
           <StepTitle n={1}>희망 날짜와 시간을 골라 주세요</StepTitle>
@@ -128,9 +131,22 @@ export default function VisitPage() {
 
         <div className={r.submit}>
           {missing && (day || time || name || phone) ? <p className={s.hint}>{missing}</p> : null}
-          <button className="btn btn-ai" disabled={!!missing} onClick={submit}><CalendarCheck size={19} />신청하기</button>
+          <button className="btn btn-ai" disabled={!!missing} onClick={() => setAsk(true)}><CalendarCheck size={19} />신청하기</button>
         </div>
       </div>
+      {ask && (
+        <div className={s.dim} onClick={() => setAsk(false)} role="presentation">
+          <div className={s.dialog} role="dialog" aria-modal="true" aria-labelledby="vc-title" onClick={(e) => e.stopPropagation()}>
+            <h3 id="vc-title">시연용 신청이에요</h3>
+            <p>신청 내용은 이 기기의 ‘마이 &gt; 신청·연락 내역’에만 저장되고, {agent.name}에 <b>실제로 전달되지 않아요.</b></p>
+            <p className={s.dialogSub}>실제 서비스에서는 담당 부동산에 신청이 전달되고, 확인 후 연락을 받게 돼요.</p>
+            <div className={s.dialogBtns}>
+              <button className={s.dBtnLine} onClick={() => setAsk(false)}>취소</button>
+              <button className={s.dBtnDark} onClick={submit}>시연용으로 신청</button>
+            </div>
+          </div>
+        </div>
+      )}
     </Shell>
   );
 }

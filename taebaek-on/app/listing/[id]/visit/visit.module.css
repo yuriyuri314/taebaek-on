@@ -40,3 +40,21 @@
 .note { margin-top: 14px; font-size: 11px !important; line-height: 17px; color: var(--g500) !important; }
 .doneBtns { width: 100%; display: flex; flex-direction: column; gap: 10px; padding-top: 24px; }
 .ghost { background: #fff; border: 1px solid var(--g200); color: var(--g700); }
+
+/* 시연용 안내 */
+.notice { margin: -12px 24px 0; padding: 12px 14px; border-radius: 14px; background: #fdf7da; border: 1px solid var(--s300); color: #7a6510; font-size: 12px; line-height: 18px; display: flex; gap: 8px; align-items: flex-start; }
+.notice svg { flex: none; margin-top: 2px; }
+.notice b { font-weight: 700; }
+.demoTag { margin-top: 10px; padding: 4px 12px; border-radius: 999px; background: #fdf7da; border: 1px solid var(--s300); color: #7a6510; font-size: 12px; font-weight: 700; }
+.note { color: #7a6510 !important; }
+
+.dim { position: fixed; inset: 0; z-index: 300; background: rgba(32, 41, 44, .45); display: flex; align-items: center; justify-content: center; padding: 0 24px; }
+.dialog { width: 100%; max-width: 342px; background: #fff; border-radius: 20px; padding: 24px 20px 20px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 12px 32px rgba(0,0,0,.18); animation: pop .18s ease-out; }
+.dialog h3 { font-size: 17px; line-height: 24px; font-weight: 700; color: var(--g900); }
+.dialog p { font-size: 13px; line-height: 20px; color: var(--g700); }
+.dialog b { color: var(--g900); }
+.dialogSub { font-size: 12px !important; color: var(--g500) !important; }
+.dialogBtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 12px; }
+.dBtnLine, .dBtnDark { height: 44px; border-radius: 13px; font-size: 14px; font-weight: 700; }
+.dBtnLine { border: 1px solid var(--g200); color: var(--g700); background: #fff; }
+.dBtnDark { background: var(--p800); color: #fff; }
