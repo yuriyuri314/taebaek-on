@@ -61,25 +61,45 @@ ${BASE_RULES}`;
 }
 
 // ---------------- 시연용 예시 결과 (API 키가 없을 때) ----------------
+// AI가 답하지 못할 때(키 없음·무료 한도 초과·구글 혼잡) 보여줄 업종별 예시 리포트
+// [제목, 부제, 비용 항목 3개와 비율, 월 매출(만원, 예산 3천만 원 기준), 적합도, 태백 지역 자원 아이디어 2개]
+const DEMO_PLANS = {
+  요식: ['태백 로컬 디저트 카페', '관광객과 주민이 함께 찾는 고원 디저트 카페', [['인테리어', .5], ['주방 설비', .3], ['초기 운영비', .2]], 720, 92,
+    ['황지연못 관광 동선과 연계한 태백산 디저트 패키지', '고랭지 농가의 배추·감자를 활용한 계절 한정 메뉴']],
+  뷰티: ['소규모 예약제 네일·뷰티숍', '1인 운영으로 고정비를 낮춘 예약제 뷰티숍', [['인테리어', .45], ['시술 장비', .35], ['초기 운영비', .2]], 560, 88,
+    ['태백산 눈축제 기간 관광객 대상 시즌 이벤트', '고원 약초를 활용한 지역 특화 케어 메뉴']],
+  패션: ['탄광 감성 빈티지 셀렉트숍', '탄광 도시의 이야기를 담은 빈티지 편집숍', [['인테리어', .4], ['초기 재고', .4], ['초기 운영비', .2]], 610, 85,
+    ['탄광 작업복을 재해석한 태백 한정 굿즈', '철암탄광역사촌 방문객을 겨냥한 팝업 전시']],
+  일반사무: ['청년 공유 오피스 & 창업 라운지', '원격 근무자와 지역 창업가를 잇는 작은 사무 공간', [['인테리어', .45], ['사무 집기', .35], ['초기 운영비', .2]], 480, 84,
+    ['태백 워케이션 참가자 대상 단기 이용권', '지역 청년 창업 모임·교육 공간 대관']],
+  의료건강: ['고원 트레킹 회복 스트레칭 센터', '고지대 환경을 살린 소규모 운동·회복 공간', [['인테리어', .4], ['운동 기구', .4], ['초기 운영비', .2]], 640, 86,
+    ['태백산·매봉산 트레킹 전후 회복 프로그램', '고원 도시의 맑은 공기를 내세운 웰니스 클래스']],
+  제조업: ['태백 수제 잼·청 공방', '지역 농산물로 만드는 소량 수제 식품 공방', [['작업장 설비', .5], ['포장·디자인', .25], ['초기 운영비', .25]], 650, 87,
+    ['고랭지 농가와 계약한 제철 원료 수제 청', '태백 관광지 기념품숍 납품용 선물 세트']],
+  숙박: ['태백산 트레킹 게스트하우스', '등산객과 겨울 여행객을 위한 아늑한 게스트하우스', [['리모델링', .55], ['침구·비품', .25], ['초기 운영비', .2]], 830, 90,
+    ['태백산 일출 산행 픽업과 연계한 숙박 패키지', '눈축제 시즌 단체 여행객 대상 특가']],
+  유통: ['태백 로컬 푸드 편집숍', '지역 농산물과 특산품을 모은 작은 상점', [['인테리어', .35], ['초기 재고', .45], ['초기 운영비', .2]], 700, 86,
+    ['고랭지 채소 정기 꾸러미 판매', '관광객 대상 태백 특산품 선물 코너']],
+  교육: ['주말 원데이 공예 클래스', '관광객과 주민이 함께하는 체험형 공방 클래스', [['인테리어', .4], ['재료·도구', .35], ['초기 운영비', .25]], 520, 89,
+    ['석탄을 모티브로 한 블랙 도자기 원데이 클래스', '지역 아동 대상 주말 창작 교실']],
+  건설: ['빈집 리모델링 소규모 시공 스튜디오', '태백의 빈 공간을 고쳐 쓰는 소규모 인테리어 시공', [['장비·공구', .45], ['차량·운반', .3], ['초기 운영비', .25]], 750, 83,
+    ['빈 점포를 창업 공간으로 바꾸는 리모델링 패키지', '노후 주택 단열·보수 서비스']],
+};
+const BUDGET_COST = { '1,000만원 미만': 850, '1,000만원 ~ 3,000만원': 2000, '3,000만원 ~ 5,000만원': 3800, '5,000만원 ~ 1억원': 6500, '1억원 이상': 11000 };
+
 const DEMO = {
   plan: c => {
     const cat = c.categories[0] || '요식';
-    const presets = {
-      요식: ['태백 로컬 디저트 카페', '요식 관심사를 반영한 맞춤 창업안'],
-      제조업: ['태백 로컬 디저트 카페', '제조업 관심사를 반영한 맞춤 창업안'],
-      뷰티: ['소규모 예약제 네일·뷰티숍', '뷰티 관심사를 반영한 맞춤 창업안'],
-      패션: ['탄광 감성 빈티지 셀렉트숍', '패션 관심사를 반영한 맞춤 창업안'],
-      교육: ['주말 원데이 공예 클래스', '교육 관심사를 반영한 맞춤 창업안'],
-      숙박: ['태백산 트레킹 게스트하우스', '숙박 관심사를 반영한 맞춤 창업안'],
-    };
-    const [title, subtitle] = presets[cat] || [`태백 ${cat} 로컬 스토어`, `${cat} 관심사를 반영한 맞춤 창업안`];
-    return {
-      title, subtitle, fit: 92, initial_cost: 1870, monthly_sales: 720,
-      cost_items: [{ item: '인테리어', amount: 1000 }, { item: '설비·집기', amount: 520 }, { item: '초기 운영비', amount: 350 }],
-      resource_ideas: ['황지연못 관광 동선과 연계한 태백산 디저트 패키지', '지역 농가의 산나물·사과를 활용한 계절 한정 메뉴'],
-    };
+    const [title, subtitle, items, sales, fit, ideas] = DEMO_PLANS[cat] || DEMO_PLANS.요식;
+    const total = BUDGET_COST[c.budget] || 1870;
+    const cost_items = items.map(([item, ratio]) => ({ item, amount: Math.round(total * ratio / 10) * 10 }));
+    const initial_cost = cost_items.reduce((a, x) => a + x.amount, 0);
+    const monthly_sales = Math.round(sales * Math.min(1.6, Math.max(0.6, Math.sqrt(total / 2000))) / 10) * 10;
+    return { title, subtitle, fit, initial_cost, monthly_sales, cost_items, resource_ideas: ideas };
   },
   chat: () => '좋아요! 혹시 생각해 두신 창업 지역이 있으신가요?\n아직 정하지 않으셨다면 업종에 맞는 지역부터 추천해 드릴게요!\n\n(API 키가 설정되지 않아 시연용 예시 답변을 보여드리고 있어요)',
+  // 구글 AI가 답하지 못할 때 채팅 예시 답변 (앱 안에서 바로 해볼 수 있는 길을 안내)
+  chatBusy: () => '지금 AI 사용량이 많아 잠시 예시 답변을 드려요.\n창업 준비는 관심 업종과 예산을 정하는 것부터 시작해 보세요. AI 탭의 ‘창업 설계’에서 업종과 예산을 고르면 맞춤 리포트를, ‘상권 분석’에서는 동네별 유동인구와 임대료를 볼 수 있어요.\n잠시 후 다시 물어보시면 자세히 답해 드릴게요!',
 };
 
 // ---------------- 공통 유틸 ----------------
@@ -144,13 +164,18 @@ async function callGemini({ system, contents, json, speed = 'fast' }) {
   // (짧은 답인 상권 요약·채팅은 3초, 긴 답인 창업 리포트·사진 분석은 7초 기다림)
   const LITE = 'gemini-flash-lite-latest';
   const plan = speed === 'fast'
-    ? { list: [[model, 12000], [LITE, 9000], [LITE, 8000]], hedgeMs: 3000 }
-    : { list: [[model, 16000], [LITE, 13000], [LITE, 10000]], hedgeMs: 7000 };
+    ? { list: [[model, 12000], [LITE, 9000], [LITE, 8000]], hedgeMs: 3000, deadlineMs: 9000 }
+    : { list: [[model, 16000], [LITE, 13000], [LITE, 10000]], hedgeMs: 7000, deadlineMs: 13000 };
+  // 전체 대기 상한: 이 시간이 지나도 답이 없으면 기다림을 멈추고 예시 결과로 넘어감
   const RETRY = [404, 429, 500, 502, 503, 504];
   const started = Date.now();
   const r = await new Promise(resolve => {
     let i = 0, pending = 0, done = false, last = { status: 502, raw: 'no attempt' };
-    const finish = (res) => { done = true; ctrls.forEach(c => c.abort()); resolve(res); };
+    const finish = (res) => { if (done) return; done = true; clearTimeout(deadline); ctrls.forEach(c => c.abort()); resolve(res); };
+    const deadline = setTimeout(() => {
+      console.log(`[ai] ${speed} deadline ${plan.deadlineMs}ms`);
+      finish({ status: 504, raw: 'deadline' });
+    }, plan.deadlineMs);
     const launch = () => {
       if (done) return;
       if (i >= plan.list.length) { if (!pending) finish(last); return; }
@@ -233,9 +258,10 @@ export async function POST(req) {
     const demo = DEMO.plan(cond);
     if (!hasKey) return Response.json({ demo: true, result: demo });
     const out = await callGemini({ speed: 'quality', system: planPrompt(cond), json: true, contents: [{ role: 'user', parts: [{ text: '조건에 맞는 창업 리포트를 JSON으로 답해 주세요.' }] }] });
-    if (out.error) return Response.json({ error: out.error }, { status: out.status });
+    // AI가 답하지 못하면(무료 한도 초과·혼잡·시간 초과) 오류 대신 업종별 예시 리포트를 보여줌
+    if (out.error) return Response.json({ demo: true, fallback: true, result: demo, warn: out.error });
     const parsed = parseJson(out.text);
-    if (!parsed) return Response.json({ error: '결과를 읽지 못했어요. 다시 시도해 주세요.' }, { status: 502 });
+    if (!parsed) return Response.json({ demo: true, fallback: true, result: demo, warn: '결과를 읽지 못했어요.' });
     return Response.json({ demo: false, result: normPlan(parsed, demo) });
   }
 
@@ -271,7 +297,7 @@ export async function POST(req) {
       parts: idx === history.length - 1 && img ? [{ text: m.text }, { inline_data: { mime_type: img.mimeType, data: img.data } }] : [{ text: m.text }],
     }));
     const out = await callGemini({ system: chatSystem(), json: false, contents });
-    if (out.error) return Response.json({ error: out.error }, { status: out.status });
+    if (out.error) return Response.json({ demo: true, fallback: true, text: DEMO.chatBusy(), warn: out.error });
     return Response.json({ demo: false, text: out.text.slice(0, 2000) });
   }
 
@@ -287,9 +313,9 @@ export async function POST(req) {
     if (!hasKey) return Response.json({ demo: true, result: demo });
     const parts = [{ text: '이 공간 사진을 분석해 JSON으로 답해 주세요.' }, ...imgs.map(i => ({ inline_data: { mime_type: i.mimeType, data: i.data } }))];
     const out = await callGemini({ speed: 'quality', system: spacePrompt(info), json: true, contents: [{ role: 'user', parts }] });
-    if (out.error) return Response.json({ error: out.error }, { status: out.status });
+    if (out.error) return Response.json({ demo: true, fallback: true, result: demo, warn: out.error });
     const parsed = parseJson(out.text);
-    if (!parsed) return Response.json({ error: '분석 결과를 읽지 못했어요. 다시 시도해 주세요.' }, { status: 502 });
+    if (!parsed) return Response.json({ demo: true, fallback: true, result: demo, warn: '분석 결과를 읽지 못했어요.' });
     return Response.json({ demo: false, result: normSpace(parsed, demo) });
   }
 

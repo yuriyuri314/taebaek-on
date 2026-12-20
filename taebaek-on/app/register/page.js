@@ -76,7 +76,7 @@ export default function RegisterPage() {
       const info = [dong, use, area && `${area}㎡`].filter(Boolean).join(', ');
       const res = await callAI({ task: 'space', info, images: photos.map(p => ({ data: p.data, mimeType: p.mimeType })) });
       const r = res.result;
-      setAi({ ...r, demo: res.demo });
+      setAi({ ...r, demo: res.demo, fallback: !!res.fallback });
       setUse(r.use);
       if (r.options?.length) setOptions(o => [...new Set([...o, ...r.options])]);
     } catch (er) {
@@ -160,7 +160,7 @@ export default function RegisterPage() {
           {aiErr && <p className="error" role="alert">{aiErr}</p>}
           {ai && (
             <div className={`${s.aiCard} fade-in`}>
-              <span className={s.aiTag}><Sparkles size={12} />AI 분석 결과{ai.demo ? ' (시연용)' : ''}</span>
+              <span className={s.aiTag}><Sparkles size={12} />AI 분석 결과{ai.fallback ? ' (예시 · AI 사용량이 많아요)' : ai.demo ? ' (시연용)' : ''}</span>
               <p className={s.aiSummary}>{ai.summary}</p>
               <dl className={s.aiDl}>
                 <dt>건물용도</dt><dd>{ai.use}</dd>

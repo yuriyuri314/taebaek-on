@@ -27,7 +27,7 @@ function PlanForm() {
     const conditions = { categories: cats, budget, detail };
     try {
       const r = await callAI({ task: 'plan', conditions });
-      session.set('planResult', { result: r.result, demo: r.demo, conditions, at: Date.now() });
+      session.set('planResult', { result: r.result, demo: r.demo, fallback: !!r.fallback, conditions, at: Date.now() });
       router.push('/ai/report');
     } catch (e) { setErr(e.message); setLoading(false); }
   }

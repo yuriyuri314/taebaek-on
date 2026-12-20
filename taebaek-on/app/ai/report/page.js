@@ -48,10 +48,10 @@ export default function Report() {
     setLoading(true);
     try {
       const res = await callAI({ task: 'plan', conditions: data.conditions });
-      const next = { ...data, result: res.result, demo: res.demo, at: Date.now() };
+      const next = { ...data, result: res.result, demo: res.demo, fallback: !!res.fallback, at: Date.now() };
       session.set('planResult', next); setData(next); setSaved(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      show('새로운 리포트를 받았어요');
+      show(res.fallback ? '아직 AI가 붐벼요. 잠시 후 다시 시도해 주세요' : '새로운 리포트를 받았어요');
     } catch (e) { show(e.message); }
     setLoading(false);
   }
@@ -72,7 +72,12 @@ export default function Report() {
     <Shell active="/ai">
       <AiTabs tab="plan" />
       <div className={s.col} ref={reportRef}>
-        {data.demo && <p className="demo-banner" style={{ margin: '0 14px -16px' }}>API 키가 설정되지 않아 시연용 예시 결과를 보여드려요.</p>}
+        {data.demo && (data.fallback
+          ? <div className={`demo-banner ${s.busy}`} style={{ margin: '0 14px -16px' }}>
+              <span>지금 AI 사용량이 많아 <b>업종별 예시 리포트</b>를 보여드려요. 잠시 후 다시 시도하면 맞춤 리포트를 받을 수 있어요.</span>
+              <button onClick={again} disabled={loading} data-pdf-ignore>{loading ? <span className="spinner" /> : <RotateCcw size={14} />}다시 시도</button>
+            </div>
+          : <p className="demo-banner" style={{ margin: '0 14px -16px' }}>API 키가 설정되지 않아 시연용 예시 결과를 보여드려요.</p>)}
 
         <article className={`${s.summary} fade-in`} key={data.at}>
           <p className={s.eyebrow}>AI 추천 업종</p>
